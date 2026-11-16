@@ -28,7 +28,8 @@
     "production-operations-spec.html",
     "resource-ownership-spec.html",
     "tech-tree-operational-spec.html",
-    "technical-requirements.html"
+    "technical-requirements.html",
+    "tech-stack-decision.html"
   ]
 }
 </script>
@@ -52,7 +53,8 @@
     "production-operations-spec",
     "resource-ownership-spec",
     "tech-tree-operational-spec",
-    "technical-requirements"
+    "technical-requirements",
+    "tech-stack-decision"
   ],
   "referencedBy": [],
   "constants": {},
@@ -91,7 +93,7 @@
 <li><a href="index.html" aria-current="page">Overview</a></li>
 <li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html">Potential factions</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
-<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
 </ul>
@@ -120,7 +122,7 @@
 <h3>Systems</h3>
 <ul class="card-grid"><li><a class="card" href="economy-design.html"><strong>Economy design</strong><span>Economy, biomass recovery, upkeep, logistics, and economy telemetry.</span><span class="badge" data-status="locked">Locked v0 constants</span></a></li><li><a class="card" href="resource-ownership-spec.html"><strong>Resource ownership</strong><span>Resource ownership, pickup conflicts, bank raids, processing, and audit logging.</span><span class="badge" data-status="locked">Locked for v0</span></a></li><li><a class="card" href="combat-spec.html"><strong>Combat</strong><span>Combat roles, damage model, counterplay, TTK targets, and determinism.</span><span class="badge" data-status="baseline">v0 baseline</span></a></li><li><a class="card" href="production-operations-spec.html"><strong>Production operations</strong><span>Construction, production queues, placement, refunds, spawning, and connectivity.</span><span class="badge" data-status="baseline">v0 baseline</span></a></li><li><a class="card" href="tech-tree-operational-spec.html"><strong>Tech tree</strong><span>Tech tiers, prerequisite structure, gating, and recovery policy.</span><span class="badge" data-status="placeholder">Placeholder-based v0 baseline</span></a></li><li><a class="card" href="match-termination-spec.html"><strong>Match termination</strong><span>Match outcomes, surrender, disconnects, resume flow, and replay metadata.</span><span class="badge" data-status="locked">Locked for v0</span></a></li><li><a class="card" href="ai-spec.html"><strong>AI</strong><span>AI tiers, strategic profiles, KPIs, exploit counters, and regression testing.</span><span class="badge" data-status="baseline">v1 baseline</span></a></li></ul>
 <h3>Technical</h3>
-<ul class="card-grid"><li><a class="card" href="technical-requirements.html"><strong>Technical requirements</strong><span>Presentation, unit scale, terrain constraints, and deterministic simulation requirements.</span><span class="badge" data-status="documented">Documented</span></a></li></ul>
+<ul class="card-grid"><li><a class="card" href="technical-requirements.html"><strong>Technical requirements</strong><span>Presentation, unit scale, terrain constraints, and deterministic simulation requirements.</span><span class="badge" data-status="documented">Documented</span></a></li><li><a class="card" href="tech-stack-decision.html"><strong>Tech stack decision</strong><span>Engine-free C++ simulation core, headless server, and Godot client and map editor.</span><span class="badge" data-status="locked">Decided</span></a></li></ul>
 <h3>Process</h3>
 <ul class="card-grid"><li><a class="card" href="design-review.html"><strong>Design review</strong><span>Design-review decisions, gaps, and prioritization.</span><span class="badge" data-status="review">Review log</span></a></li></ul>
 <h3>Art</h3>
@@ -185,6 +187,11 @@
 <td><a href="technical-requirements.html"><a href="technical-requirements.html">technical-requirements.html</a></a></td>
 </tr>
 <tr>
+<td>Development tools, code architecture, and modding/editor technology</td>
+<td>Decided</td>
+<td><a href="tech-stack-decision.html">tech-stack-decision.html</a></td>
+</tr>
+<tr>
 <td>Candidate factions, asymmetry directions, matchup intent, and exception candidates</td>
 <td>Documented as design direction</td>
 <td><a href="potential-factions.html"><a href="potential-factions.html">potential-factions.html</a></a></td>
@@ -215,7 +222,7 @@
 <p>The immediate product focus is skirmish against AI, with multiplayer skirmish treated as a product target. Campaign, narrative progression, ranked systems, and a regional-conquest mode are not part of the current v0 scope.</p>
 </section>
 
-<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="ai-spec.html">AI</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li></ul></div></aside>
+<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="ai-spec.html">AI</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="design-review.html">Design review</a></li></ul></div></aside>
 </main>
 </div>
 <footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>

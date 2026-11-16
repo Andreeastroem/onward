@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Stack Decision - Onward</title>
+<meta name="description" content="Development tool and architecture decision: engine-free C++ simulation core, headless server, and Godot client and map editor.">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Tech Stack Decision",
+  "description": "Development tool and architecture decision: engine-free C++ simulation core, headless server, and Godot client and map editor.",
+  "isPartOf": { "@type": "CreativeWork", "name": "Onward design documentation", "url": "index.html" },
+  "dateCreated": "2026-11-16",
+  "citation": [
+    "technical-requirements.html",
+    "level-design.html",
+    "combat-spec.html",
+    "resource-ownership-spec.html",
+    "match-termination-spec.html",
+    "ai-spec.html"
+  ]
+}
+</script>
+<script type="application/json" id="doc-data">
+{
+  "slug": "tech-stack-decision",
+  "title": "Tech Stack Decision",
+  "group": "Technical",
+  "status": { "key": "locked", "label": "Decided 2026-11-16" },
+  "references": ["technical-requirements", "level-design", "combat-spec", "resource-ownership-spec", "match-termination-spec", "ai-spec"],
+  "referencedBy": ["index", "technical-requirements"],
+  "constants": {
+    "sim_core_language": "C++",
+    "client_engine": "Godot 4",
+    "editor_engine": "Godot 4",
+    "sim_numeric_model": "fixed-point",
+    "mod_scripting_language": "Luau",
+    "target_platforms": "Windows, Linux, macOS",
+    "dev_platform": "macOS",
+    "docs_sim_build": "Emscripten SINGLE_FILE"
+  },
+  "sections": [
+    { "id": "purpose", "title": "Purpose", "level": 2 },
+    { "id": "decision", "title": "Decision", "level": 2 },
+    { "id": "context", "title": "Context And Constraints", "level": 2 },
+    { "id": "criteria", "title": "Evaluation Criteria", "level": 2 },
+    { "id": "player-facing-criteria", "title": "Player-Facing Criteria", "level": 3 },
+    { "id": "development-criteria", "title": "Development Criteria", "level": 3 },
+    { "id": "long-term-criteria", "title": "Long-Term Criteria", "level": 3 },
+    { "id": "options", "title": "Options Considered", "level": 2 },
+    { "id": "architecture", "title": "Architecture", "level": 2 },
+    { "id": "component-responsibilities", "title": "Component Responsibilities", "level": 3 },
+    { "id": "editor-command-api", "title": "Editor Command API", "level": 3 },
+    { "id": "core-language", "title": "Core Language: C++ Over C#", "level": 2 },
+    { "id": "docs-integration", "title": "Docs Integration", "level": 2 },
+    { "id": "consequences", "title": "Consequences And Risks", "level": 2 },
+    { "id": "open-decisions", "title": "Open Decisions", "level": 2 },
+    { "id": "first-slice", "title": "First Slice", "level": 2 }
+  ]
+}
+</script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="index.html">On<span>ward</span> docs</a>
+<nav class="site-nav" aria-label="Documentation">
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html">Potential factions</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html" aria-current="page">Tech stack decision</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
+</ul>
+</nav>
+<div class="header-tools"><button type="button" id="theme-toggle" aria-label="Toggle light or dark theme">Theme</button></div>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2>
+<ul>
+<li><a href="#purpose">Purpose</a></li>
+<li><a href="#decision">Decision</a></li>
+<li><a href="#context">Context And Constraints</a></li>
+<li><a href="#criteria">Evaluation Criteria</a>
+<ul>
+<li><a href="#player-facing-criteria">Player-Facing Criteria</a></li>
+<li><a href="#development-criteria">Development Criteria</a></li>
+<li><a href="#long-term-criteria">Long-Term Criteria</a></li>
+</ul></li>
+<li><a href="#options">Options Considered</a></li>
+<li><a href="#architecture">Architecture</a>
+<ul>
+<li><a href="#component-responsibilities">Component Responsibilities</a></li>
+<li><a href="#editor-command-api">Editor Command API</a></li>
+</ul></li>
+<li><a href="#core-language">Core Language: C++ Over C#</a></li>
+<li><a href="#docs-integration">Docs Integration</a></li>
+<li><a href="#consequences">Consequences And Risks</a></li>
+<li><a href="#open-decisions">Open Decisions</a></li>
+<li><a href="#first-slice">First Slice</a></li>
+</ul>
+<div class="toc-tools"><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div></nav>
+<main id="content" class="doc">
+<h1>Tech Stack Decision</h1>
+<div class="doc-meta"><dl><dt>Status</dt><dd><span class="badge" data-status="locked">Decided</span></dd><dt>Area</dt><dd>Technical</dd><dt>Date</dt><dd><time datetime="2026-11-16">2026-11-16</time></dd></dl></div>
+
+<section aria-labelledby="purpose">
+<h2 id="purpose">Purpose <a class="anchor" href="#purpose" aria-label="Link to this section">#</a></h2>
+<p>This document records which development tools Onward is built with, why, and how the code is split between them. It builds on the locked constraints in <a href="technical-requirements.html">Technical requirements</a> and does not change them.</p>
+</section>
+
+<section aria-labelledby="decision">
+<h2 id="decision">Decision <a class="anchor" href="#decision" aria-label="Link to this section">#</a></h2>
+<p>Onward uses a <strong>hybrid architecture</strong>:</p>
+<dl>
+<dt>Simulation core</dt>
+<dd>An engine-free library written in <code data-constant="sim_core_language" data-value="C++">sim_core_language = C++</code>. It uses <code data-constant="sim_numeric_model" data-value="fixed-point">sim_numeric_model = fixed-point</code> arithmetic and holds every gameplay rule.</dd>
+<dt>Server</dt>
+<dd>A thin headless executable around the simulation core. It has no engine and no GPU dependency, and can be hosted by a player or run on a cloud service.</dd>
+<dt>Client</dt>
+<dd>Built with <code data-constant="client_engine" data-value="Godot 4">client_engine = Godot 4</code>. It loads the simulation core through GDExtension and handles rendering, UI, audio, input and networking transport.</dd>
+<dt>Map editor</dt>
+<dd>A standalone application shipped to players, built with <code data-constant="editor_engine" data-value="Godot 4">editor_engine = Godot 4</code>. It works through the editor command API in the simulation core.</dd>
+<dt>Mod scripting</dt>
+<dd><code data-constant="mod_scripting_language" data-value="Luau">mod_scripting_language = Luau</code>, embedded in the simulation core and sandboxed, so map scripts run deterministically on the server.</dd>
+</dl>
+</section>
+
+<section aria-labelledby="context">
+<h2 id="context">Context And Constraints <a class="anchor" href="#context" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Constraint</th><th scope="col">Value</th><th scope="col">Effect on the decision</th></tr></thead>
+<tbody>
+<tr><td>Team</td><td>One developer working with an AI assistant (Claude); friends may join later</td><td>Visible results must come early. Workflows must be code-first, text-based and testable headlessly, because the AI can't operate editor GUIs.</td></tr>
+<tr><td>Target platforms</td><td><code data-constant="target_platforms" data-value="Windows, Linux, macOS">target_platforms = Windows, Linux, macOS</code>; PC only, never consoles</td><td>Native Metal, Vulkan and Direct3D support is needed without writing three backends.</td></tr>
+<tr><td>Development platform</td><td><code data-constant="dev_platform" data-value="macOS">dev_platform = macOS</code></td><td>The toolchain must work well on macOS. The game does not need to run well on a MacBook Air M4.</td></tr>
+<tr><td>Server hosting</td><td>Player-hosted or cloud-hosted</td><td>The server must be a small headless binary.</td></tr>
+<tr><td>Level editor</td><td>Shipped to players as a standalone modding tool; also used to build the initial map pool</td><td>The editor UI needs player-facing polish and user scripts must be sandboxed. Engines whose editor can't be redistributed are ruled out. Editor operations should also be available as MCP tools so players can build maps with an LLM.</td></tr>
+<tr><td>Simulation model</td><td>Server-authoritative, deterministic, fixed tick; see <a href="technical-requirements.html#network-and-simulation-model">Network And Simulation Model</a></td><td>The simulation must be isolated from engine physics, navigation and scene graph so that determinism is under our control.</td></tr>
+<tr><td>Scale and budgets</td><td>See <a href="technical-requirements.html#budget-table">Budget Table</a></td><td>Rendering must support GPU instancing and animated crowds at the stress-scenario density.</td></tr>
+<tr><td>Delivery</td><td>The vertical slice is far off, but small playable parts are wanted early</td><td>Developer and AI check each part against the specs so the work doesn't drift from the design.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section aria-labelledby="criteria">
+<h2 id="criteria">Evaluation Criteria <a class="anchor" href="#criteria" aria-label="Link to this section">#</a></h2>
+<p>These criteria were listed before options were compared. Constraints already locked in <a href="technical-requirements.html">Technical requirements</a> are assumed and not repeated.</p>
+
+<h3 id="player-facing-criteria">Player-Facing Criteria <a class="anchor" href="#player-facing-criteria" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Criterion</th><th scope="col">Why it matters</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>Target platforms</td><td>Graphics APIs, export pipeline and platform-specific work.</td></tr>
+<tr><td>P2</td><td>Frame pacing and input latency</td><td>RTS players notice uneven frame times; local command feedback must arrive within one render frame.</td></tr>
+<tr><td>P3</td><td>UI at RTS density</td><td>Minimap, control groups, many selected units, tooltips, hotkeys and rebinding.</td></tr>
+<tr><td>P4</td><td>Accessibility and localization</td><td>UI scale, colorblind modes, remapping and complex text shaping.</td></tr>
+<tr><td>P5</td><td>Fog-of-war integrity and anti-cheat</td><td>The server must send each client only the state that player can see (interest management).</td></tr>
+<tr><td>P6</td><td>Connectivity</td><td>Headless server build, player hosting, NAT traversal and hosting cost.</td></tr>
+<tr><td>P7</td><td>Replays and spectating across patches</td><td>Versioned rulesets need a stable simulation and stable data formats.</td></tr>
+<tr><td>P8</td><td>Modding and user-made maps</td><td>The editor is a shipped product; scripts must be sandboxed.</td></tr>
+<tr><td>P9</td><td>Stability</td><td>Crash reporting, memory use and load times.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="development-criteria">Development Criteria <a class="anchor" href="#development-criteria" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Criterion</th><th scope="col">Why it matters</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Team size and skills</td><td>One developer plus AI: building engine basics by hand is too costly.</td></tr>
+<tr><td>D2</td><td>Separating simulation from rendering</td><td>The server simulation runs headless and deterministically; pathfinding is custom in any engine.</td></tr>
+<tr><td>D3</td><td>Headless runs and simulation speed</td><td>Faster-than-real-time AI-vs-AI balance runs, replay re-simulation in CI, determinism hash tests.</td></tr>
+<tr><td>D4</td><td>Iteration speed</td><td>Build times, hot reload and the edit-and-play loop.</td></tr>
+<tr><td>D5</td><td>Level editor foundation</td><td>Undo/redo, serialization, inspectors and gizmos.</td></tr>
+<tr><td>D6</td><td>Level scripting language</td><td>Sandboxed, deterministic, runs on the server, safe for modders.</td></tr>
+<tr><td>D7</td><td>Rendering at scale</td><td>Instancing, animated crowds, LODs, custom shaders, low-level access.</td></tr>
+<tr><td>D8</td><td>Asset pipeline</td><td>Blender import, LOD generation, automated budget checks on import.</td></tr>
+<tr><td>D9</td><td>Profiling and debugging</td><td>CPU/GPU profilers, network condition simulation, visual debugging of the simulation.</td></tr>
+<tr><td>D10</td><td>Automated testing</td><td>Unit tests, scripted stress scenes, screenshot readability checks.</td></tr>
+<tr><td>D11</td><td>Version control friendliness</td><td>Text-based, mergeable scene and map formats.</td></tr>
+<tr><td>D12</td><td>Fallback options</td><td>Ability to drop to native code or fork the engine.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="long-term-criteria">Long-Term Criteria <a class="anchor" href="#long-term-criteria" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Criterion</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>Licensing and cost</td><td>Royalties, per-seat fees, and the risk of terms changing.</td></tr>
+<tr><td>L2</td><td>Engine maturity and longevity</td><td>Community, documentation, upgrade stability.</td></tr>
+<tr><td>L3</td><td>Hiring and onboarding</td><td>How easy it is for friends or contributors to join.</td></tr>
+<tr><td>L4</td><td>Time to first playable slice</td><td>How soon gameplay can be tested.</td></tr>
+<tr><td>L5</td><td>Live operations</td><td>Patching, telemetry pipeline, backend services.</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section aria-labelledby="options">
+<h2 id="options">Options Considered <a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Criterion</th><th scope="col">Godot 4 alone</th><th scope="col">C++ with libraries</th><th scope="col">Unity / Unreal</th><th scope="col">Bevy (Rust)</th></tr></thead>
+<tbody>
+<tr><td>Time to first visible results</td><td>Strong: days</td><td>Weak: months of foundations</td><td>Strong</td><td>Moderate</td></tr>
+<tr><td>Rendering at stress-scenario density</td><td>Moderate: fine with MultiMesh and vertex animation, needs care</td><td>Strong: best possible, all hand-built</td><td>Strong</td><td>Strong</td></tr>
+<tr><td>Networking (custom snapshots and interest management)</td><td>Moderate: built-in high-level multiplayer doesn't fit; custom on ENet</td><td>Moderate: custom on ENet or GameNetworkingSockets</td><td>Moderate</td><td>Moderate</td></tr>
+<tr><td>Editor shipped to players</td><td>Strong: the UI toolkit Godot's own editor is built with</td><td>Moderate: Dear ImGui works but looks like a dev tool</td><td>Weak: editor can't be redistributed</td><td>Weak: editor and UI immature</td></tr>
+<tr><td>macOS development</td><td>Strong: native Metal</td><td>Moderate: needs SDL3 GPU, bgfx or wgpu</td><td>Moderate: Unreal on macOS is heavy</td><td>Strong</td></tr>
+<tr><td>Licensing risk</td><td>Strong: MIT</td><td>Strong</td><td>Weak: history of term changes, royalties</td><td>Strong</td></tr>
+<tr><td>Works well with AI assistance</td><td>Strong: text scene files, headless CLI</td><td>Strong, but slower build cycles</td><td>Moderate</td><td>Moderate: API changes between versions</td></tr>
+<tr><td>Control over determinism</td><td>Weak if rules live in engine code</td><td>Strong</td><td>Moderate</td><td>Strong</td></tr>
+</tbody>
+</table></div>
+<p>Neither initial option wins on its own. Godot alone puts the simulation inside engine code, where determinism is hard to control. Pure C++ means rebuilding rendering, UI and editor foundations that Godot already provides. The hybrid takes the strong column from each.</p>
+</section>
+
+<section aria-labelledby="architecture">
+<h2 id="architecture">Architecture <a class="anchor" href="#architecture" aria-label="Link to this section">#</a></h2>
+<svg class="diagram" viewBox="0 0 640 260" role="img" aria-labelledby="arch-t arch-d">
+<title id="arch-t">Hybrid architecture</title>
+<desc id="arch-d">An engine-free C++ simulation core is used by three programs: a headless server, the Godot client, and the Godot map editor. The editor's command API is also exposed as MCP tools.</desc>
+<rect x="20" y="20" width="600" height="90" rx="8" style="fill:var(--surface);stroke:var(--accent)"/>
+<text x="320" y="44" text-anchor="middle" font-size="15" font-weight="bold" style="fill:var(--fg)">Simulation core (C++, engine-free)</text>
+<text x="320" y="66" text-anchor="middle" font-size="12" style="fill:var(--muted)">fixed-point deterministic sim, flow fields, economy / combat / termination rules</text>
+<text x="320" y="84" text-anchor="middle" font-size="12" style="fill:var(--muted)">map format, replays, sandboxed Luau scripting, editor command API</text>
+<path d="M110 160 V110" style="stroke:var(--muted)" fill="none"/>
+<path d="M320 160 V110" style="stroke:var(--muted)" fill="none"/>
+<path d="M530 160 V110" style="stroke:var(--muted)" fill="none"/>
+<rect x="20" y="160" width="180" height="60" rx="8" style="fill:var(--surface);stroke:var(--ok)"/>
+<text x="110" y="186" text-anchor="middle" font-size="14" style="fill:var(--fg)">Headless server</text>
+<text x="110" y="205" text-anchor="middle" font-size="11" style="fill:var(--muted)">player-hosted or cloud</text>
+<rect x="230" y="160" width="180" height="60" rx="8" style="fill:var(--surface);stroke:var(--ok)"/>
+<text x="320" y="186" text-anchor="middle" font-size="14" style="fill:var(--fg)">Godot client</text>
+<text x="320" y="205" text-anchor="middle" font-size="11" style="fill:var(--muted)">render, UI, input, net transport</text>
+<rect x="440" y="160" width="180" height="60" rx="8" style="fill:var(--surface);stroke:var(--ok)"/>
+<text x="530" y="186" text-anchor="middle" font-size="14" style="fill:var(--fg)">Godot map editor</text>
+<text x="530" y="205" text-anchor="middle" font-size="11" style="fill:var(--muted)">standalone, shipped to players</text>
+<text x="530" y="246" text-anchor="middle" font-size="11" style="fill:var(--muted)">commands also exposed as MCP tools</text>
+</svg>
+
+<h3 id="component-responsibilities">Component Responsibilities <a class="anchor" href="#component-responsibilities" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Component</th><th scope="col">Owns</th><th scope="col">Must not own</th></tr></thead>
+<tbody>
+<tr><td>Simulation core</td><td>All gameplay rules from the Systems specs, deterministic tick, pathfinding, map data model, replay and audit events, Luau runtime, editor commands</td><td>Rendering, engine types, wall-clock time, non-seeded randomness, platform-dependent floating point</td></tr>
+<tr><td>Headless server</td><td>Match hosting, input log, per-player interest management for snapshots, reconnect snapshots, replay re-simulation</td><td>Gameplay rules (delegated to the core)</td></tr>
+<tr><td>Godot client</td><td>Rendering, interpolation between snapshots, UI, audio, input, local command feedback</td><td>Authoritative gameplay outcomes</td></tr>
+<tr><td>Godot map editor</td><td>Editor UI, gizmos, previews, play-testing a map through the core</td><td>Map edits that bypass the command API</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="editor-command-api">Editor Command API <a class="anchor" href="#editor-command-api" aria-label="Link to this section">#</a></h3>
+<p>Every map edit is a command defined in the simulation core, such as placing a resource site or painting terrain. One command layer gives:</p>
+<ul>
+<li>undo/redo in the editor,</li>
+<li>the editor GUI, which only issues commands,</li>
+<li>a text-based saved map format that works with version control,</li>
+<li>MCP tools, so players can build maps with Claude or a local LLM and the initial map pool can be generated quickly,</li>
+<li>validation against the fairness rules in <a href="level-design.html">Level design</a> in one place.</li>
+</ul>
+</section>
+
+<section aria-labelledby="core-language">
+<h2 id="core-language">Core Language: C++ Over C# <a class="anchor" href="#core-language" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Aspect</th><th scope="col">C++ (chosen)</th><th scope="col">C# (rejected)</th></tr></thead>
+<tbody>
+<tr><td>Performance headroom</td><td>Highest</td><td>Sufficient at current scale</td></tr>
+<tr><td>Embedding Luau</td><td>Native: Luau is a C++ library</td><td>Clumsier interop</td></tr>
+<tr><td>Godot integration</td><td>GDExtension</td><td>Native C# support</td></tr>
+<tr><td>Server build</td><td>Plain native executable</td><td>.NET console app</td></tr>
+<tr><td>Iteration speed</td><td>Slower edit-build-reload cycle</td><td>Faster</td></tr>
+<tr><td>Safety</td><td>Memory errors possible; mitigated by sanitizers and tests</td><td>Memory-safe</td></tr>
+</tbody>
+</table></div>
+<p>C++ was chosen as the stronger long-term fit for a performance-sensitive deterministic simulation with Luau embedded. The toolchain cost is accepted.</p>
+</section>
+
+<section aria-labelledby="docs-integration">
+<h2 id="docs-integration">Docs Integration <a class="anchor" href="#docs-integration" aria-label="Link to this section">#</a></h2>
+<p>The documentation pages run the same simulation core as the game, so interactive widgets use the real rules instead of JS copies.</p>
+<dl>
+<dt>Build</dt>
+<dd>The core is compiled to WebAssembly with <code data-constant="docs_sim_build" data-value="Emscripten SINGLE_FILE">docs_sim_build = Emscripten SINGLE_FILE</code>. The WASM is embedded in one generated script, <code>docs/assets/js/sim-core.js</code>, which is committed. The docs stay static and readable from <code>file://</code>; viewing them needs no build step and no server.</dd>
+<dt>Boundary</dt>
+<dd>Widgets call the core through a C API (<code>extern "C"</code>). The same boundary serves MCP tools and other bindings.</dd>
+<dt>Spec versus implementation</dt>
+<dd>The static tables on each page are the specification. Widgets show what the code does. A mismatch is shown, not hidden, and resolved by fixing either the code or the spec.</dd>
+<dt>Specs as tests</dt>
+<dd>The core's tests read the machine-readable spec tables (<code>data-*</code> attributes and <code>doc-data</code>) as test cases, so the documents drive the tests.</dd>
+<dt>Determinism check</dt>
+<dd>A match run in the WASM build and in a native build must produce the same state hash.</dd>
+</dl>
+<p>Planned first widget: a fight sandbox on its own page, where units are drawn as colored circles on a canvas and stats can be adjusted, running <a href="combat-spec.html">Combat</a> rules from the core. Existing JS calculators move to the core as each system is implemented. Page rules for these widgets are in the <code>html-docs</code> skill.</p>
+<p>Requirements this places on the core from the start: no threads, file I/O or platform calls inside the simulation, and a C API around it.</p>
+</section>
+
+<section aria-labelledby="consequences">
+<h2 id="consequences">Consequences And Risks <a class="anchor" href="#consequences" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Fixed-point math makes replays verifiable across platforms: a match hosted on macOS re-simulates identically on a Linux cloud server.</li>
+<li>Godot's built-in navigation, physics and high-level multiplayer are not used for gameplay. Pathfinding and the network protocol are written by us.</li>
+<li>The simulation core can be tested headlessly against the Systems specs, starting before any client exists. This is the main way to keep developer and AI aligned.</li>
+<li>The C++ toolchain must build on Windows, Linux and macOS, both as a GDExtension and as a standalone server binary. CI should cover all three from the start.</li>
+<li>Rendering the stress scenario in Godot needs MultiMesh instancing and GPU crowd animation. This is a known risk to profile early against the <a href="technical-requirements.html#budget-table">Budget Table</a>.</li>
+<li>GDScript is not used for player content because it can't be sandboxed.</li>
+<li>The core build also targets WebAssembly, and CI regenerates and checks the committed <code>sim-core.js</code> for the docs.</li>
+</ul>
+</section>
+
+<section aria-labelledby="open-decisions">
+<h2 id="open-decisions">Open Decisions <a class="anchor" href="#open-decisions" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Topic</th><th scope="col">Candidates</th></tr></thead>
+<tbody>
+<tr><td>Build system and package management</td><td>CMake with vcpkg, CMake with CPM, SCons (Godot's own)</td></tr>
+<tr><td>Network transport</td><td>ENet, GameNetworkingSockets, Steam networking</td></tr>
+<tr><td>Fixed-point representation</td><td>Own Q-format types or an existing library</td></tr>
+<tr><td>Test framework</td><td>Catch2, doctest, GoogleTest</td></tr>
+<tr><td>Map file format</td><td>JSON, TOML or a custom text format</td></tr>
+<tr><td>Godot version pin</td><td>Latest stable Godot 4.x at project start</td></tr>
+<tr><td>Editor and modding scope</td><td>To be discussed</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section aria-labelledby="first-slice">
+<h2 id="first-slice">First Slice <a class="anchor" href="#first-slice" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Headless simulation core with tests for one system taken straight from a spec, for example pickup tie-breaks from <a href="resource-ownership-spec.html">Resource ownership</a> or damage resolution from <a href="combat-spec.html">Combat</a>.</li>
+<li>A minimal Godot viewer that runs the core through GDExtension and draws units as simple shapes on a plane.</li>
+<li>The map file format plus three editor commands, also exposed as MCP tools.</li>
+<li>The core compiled to WebAssembly and a fight-sandbox page in the docs, as described in <a href="#docs-integration">Docs Integration</a>.</li>
+</ol>
+<p>Each step can be played or tested on its own, and each checks the implementation against the documented rules. Later steps follow <a href="match-termination-spec.html">Match termination</a> for replays and <a href="ai-spec.html">AI</a> for headless AI-vs-AI runs.</p>
+</section>
+
+<aside class="doc-links" aria-label="Related documents">
+<div><h2>This document references</h2><ul><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="level-design.html">Level design</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></div>
+<div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div>
+</aside>
+</main>
+</div>
+<footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>
+</body>
+</html>
