@@ -17,7 +17,9 @@
     "name": "Onward design documentation",
     "url": "index.html"
   },
-  "citation": []
+  "citation": [
+    "design-doc.html"
+  ]
 }
 </script>
 <script type="application/json" id="doc-data">
@@ -29,7 +31,9 @@
     "key": "draft",
     "label": "Exploration draft"
   },
-  "references": [],
+  "references": [
+    "design-doc"
+  ],
   "referencedBy": ["tech-stack-decision"],
   "constants": {
     "map_competitive_travel_time_tolerance_pct": "3",
@@ -317,7 +321,7 @@
 <p>Resolves item 8 of the <a href="design-review.html#8-map-generation-and-fairness-constraints-medium">design review</a>. These rules are measurable and apply on top of the principles above.</p>
 <h3 id="map-sources">Map Sources <a class="anchor" href="#map-sources" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>A hand-authored curated pool serves ranked and competitive play.</li>
+<li>A hand-authored curated pool serves competitive and tournament-style custom lobbies. Ranked queues are post-v1 (see <a href="design-doc.html#multiplayer-skirmish">Multiplayer Skirmish</a>).</li>
 <li>Seeded procedural generation serves casual and custom play. It is constrained by the same validator.</li>
 </ul>
 <h3 id="legality-tiers" >Legality Tiers <a class="anchor" href="#legality-tiers" aria-label="Link to this section">#</a></h3>
@@ -374,6 +378,7 @@
 
 
 <aside class="doc-links" aria-label="Related documents">
+<div><h2>This document references</h2><ul><li><a href="design-doc.html">Design document</a></li></ul></div>
 <div><h2>Referenced by</h2><ul><li><a href="tech-stack-decision.html">Tech stack decision</a></li></ul></div>
 </aside>
 </main>
