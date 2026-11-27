@@ -20,6 +20,7 @@
   "citation": [
     "design-doc.html",
     "economy-design.html",
+    "potential-factions.html",
     "resource-ownership-spec.html",
     "tech-tree-operational-spec.html",
     "technical-requirements.html"
@@ -38,6 +39,7 @@
   "references": [
     "design-doc",
     "economy-design",
+    "potential-factions",
     "resource-ownership-spec",
     "tech-tree-operational-spec",
     "technical-requirements"
@@ -50,7 +52,10 @@
     "technical-requirements",
     "tech-stack-decision"
   ],
-  "constants": {},
+  "constants": {
+    "role_cost_efficiency_band_pct": "10",
+    "aoe_visual_telegraph_cap": "12"
+  },
   "sections": [
     {
       "id": "purpose",
@@ -75,6 +80,11 @@
     {
       "id": "role-taxonomy-contract",
       "title": "Role Taxonomy Contract",
+      "level": 2
+    },
+    {
+      "id": "role-cost-efficiency-band",
+      "title": "Role Cost-Efficiency Band",
       "level": 2
     },
     {
@@ -207,6 +217,8 @@
 <li><a href="#time-to-kill-ttk-targets">Time-To-Kill (TTK) Targets</a>
 </li>
 <li><a href="#role-taxonomy-contract">Role Taxonomy Contract</a>
+</li>
+<li><a href="#role-cost-efficiency-band">Role Cost-Efficiency Band</a>
 <ul>
 <li><a href="#mandatory-v1-capability-coverage-per-faction">Mandatory v1 capability coverage per faction</a></li>
 <li><a href="#role-composition-policy">Role composition policy</a></li>
@@ -305,10 +317,12 @@
 <ul>
 <li>Worker.</li>
 <li>Warrior.</li>
+<li>Ranged.</li>
 <li>Air.</li>
-<li>Anti-air.</li>
+<li>Siege.</li>
 <li>Behemoth.</li>
 </ul>
+<p>Anti-air is a capability rather than a unit slot: Tier 1 static anti-air structures, Tier 2 Air units, and (for some factions) an anti-air upgrade on the Ranged unit. Slot placement and faction differences are defined in <a href="potential-factions.html#v1-roster-slots">Roster Slots</a> and <a href="potential-factions.html#v1-anti-air-model">Anti-Air Model</a>.</p>
 <h3 id="role-composition-policy">Role composition policy <a class="anchor" href="#role-composition-policy" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>Units may carry multiple tactical roles.</li>
@@ -340,14 +354,20 @@
 <tr>
 <td>Air</td>
 <td>Mobility, bypass, disruption</td>
-<td>Vulnerable to dedicated anti-air</td>
-<td>Scout and react with anti-air</td>
+<td>Vulnerable to static anti-air and enemy air</td>
+<td>Scout and react with static defence or own air</td>
 </tr>
 <tr>
-<td>Anti-air</td>
-<td>Deny air control and protect logistics</td>
-<td>Lower generalist value vs ground</td>
-<td>Force ground pressure or split map</td>
+<td>Ranged</td>
+<td>Ground damage from behind the line; some factions upgrade it to hit air at reduced damage and range</td>
+<td>Fragile when reached; upgraded anti-air too weak to cover spread-out routes</td>
+<td>Dive, flank, or raid where it is not massed</td>
+</tr>
+<tr>
+<td>Siege</td>
+<td>Structure and bank pressure; reliability graded per faction</td>
+<td>Little value against warriors</td>
+<td>Intercept before it sets up; punish thin escorts</td>
 </tr>
 <tr>
 <td>Behemoth</td>
@@ -357,6 +377,16 @@
 </tr>
 </tbody>
 </table></div>
+</section>
+<section aria-labelledby="role-cost-efficiency-band">
+<h2 id="role-cost-efficiency-band">Role Cost-Efficiency Band <a class="anchor" href="#role-cost-efficiency-band" aria-label="Link to this section">#</a></h2>
+<p>Role units differ per faction (see <a href="potential-factions.html#v1-rosters">Rosters</a>). To keep them comparable, each role has a reference fight: the same role from two factions, equal biomass spent, on open ground. Every faction's version must land within the band of value per cost:</p>
+<p><code data-constant="role_cost_efficiency_band_pct" data-value="10">role_cost_efficiency_band_pct = 10</code> (plus or minus, percent).</p>
+<ul>
+<li>Stat profiles are free inside the band: expensive and strong, cheap and weak, fast, or tanky.</li>
+<li>The band only proves cost fairness on open ground. Terrain and faction hooks decide real outcomes, and matchup tests still validate those.</li>
+<li>The band is a deliberately strict starting point for easy balancing. Loosen it later if playtests show role units feel too alike.</li>
+</ul>
 </section>
 <section aria-labelledby="counter-system-policy">
 <h2 id="counter-system-policy">Counter System Policy <a class="anchor" href="#counter-system-policy" aria-label="Link to this section">#</a></h2>
@@ -402,6 +432,16 @@
 <li>AoE is a core anti-blob pillar in v1.</li>
 <li>AoE must have strong visual telegraphing and distinct effect identity.</li>
 <li>Simultaneous overlapping AoE readability limits are to be validated in test scenarios.</li>
+</ul>
+<h3 id="aoe-overlap-rules">Overlap Rules <a class="anchor" href="#aoe-overlap-rules" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Same effect type does not stack: a unit inside several overlapping zones of one effect type takes only the strongest instance. Ties resolve deterministically (lowest source entity id wins).</li>
+<li>Different effect types do stack (for example, a burn plus a slow).</li>
+<li>Each effect type has one consistent visual identity, so overlapping zones still read as distinct effects.</li>
+<li>Rendering shows a capped number of AoE telegraphs at once, prioritised by <a href="#readability-and-telegraphing-requirements">telegraph tier</a> (Tier 3 first), then enemy over friendly. Telegraphs over the cap are drawn as a simplified outline in the effect's identity colour.</li>
+<li>Visual cap: <code data-constant="aoe_visual_telegraph_cap" data-value="12">aoe_visual_telegraph_cap = 12</code> full telegraphs in the viewport at once, the same on every quality tier so all players read the same fight.</li>
+<li>No limit on distinct effect types stacked on one unit in v1. Add one only if the AoE anti-blob stress test shows a problem.</li>
+<li>Both rules are validated by the AoE anti-blob stress test at the 1v1 population cap.</li>
 </ul>
 </section>
 <section aria-labelledby="status-effects">
@@ -476,7 +516,7 @@
 <section aria-labelledby="behemoth-contract">
 <h2 id="behemoth-contract">Behemoth Contract <a class="anchor" href="#behemoth-contract" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>Behemoths are upkeep-heavy fight-swing units.</li>
+<li>Behemoths are upkeep-heavy fight-swing units. Recruitment rules (Tier 3 unlock, cooldown, no alive cap, high supply weight) are defined in <a href="potential-factions.html#v1-behemoth-recruitment">Behemoth Recruitment</a>.</li>
 <li>They should be able to swing a main engagement when correctly supported.</li>
 <li>Their commitment must be scoutable and punishable through counter-tech or positional play.</li>
 </ul>
@@ -530,6 +570,8 @@
 <ul>
 <li>Equal-cost mirror phase fights (early, mid, late) to validate TTK envelopes.</li>
 <li>Air vs anti-air response windows.</li>
+<li>Column air raid: N Tier 2 air units raid a logistics column escorted by K upgraded ranged units spread along the route, with no player reaction for Y seconds. The raid must kill at least X% of carriers. N, K, Y, and X are tunables; the shape is fixed.</li>
+<li>Role cost-efficiency band: each role's reference fight, per faction (see <a href="#role-cost-efficiency-band">Role Cost-Efficiency Band</a>).</li>
 <li>AoE anti-blob stress tests at high population.</li>
 <li>Behemoth swing and punish-window tests.</li>
 <li>Multi-front stress tests combining frontline micro with logistics raids.</li>
@@ -607,7 +649,7 @@
 <li>Exact per-unit stat sheets and costs.</li>
 <li>Full role-matchup matrix by named faction units.</li>
 <li>Any additional damage types beyond <code>physical</code> and <code>siege</code>.</li>
-<li>Final AoE overlap readability caps with hard numeric thresholds.</li>
+<li>Final AoE overlap readability caps with hard numeric thresholds (resolved: see <a href="#aoe-overlap-rules">Overlap Rules</a>).</li>
 </ul>
 </section>
 <section aria-labelledby="related-documents">
@@ -621,7 +663,7 @@
 </ul>
 </section>
 
-<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="design-doc.html">Design document</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li></ul></div></aside>
+<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="design-doc.html">Design document</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li></ul></div></aside>
 </main>
 </div>
 <footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>
