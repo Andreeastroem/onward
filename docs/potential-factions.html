@@ -493,6 +493,26 @@
 <tr data-slot="expression-t3"><td>Expression 3</td><td>Faction-expression unit</td><td>Tier 3</td><td>The Tier 3 faction-specific unit (see <a href="tech-tree-operational-spec.html#tier-3-contract">Tier 3 contract</a>).</td></tr>
 </tbody>
 </table></div>
+<h4 id="v1-expression-unit-tiers">Expression Unit Tiers <a class="anchor" href="#v1-expression-unit-tiers" aria-label="Link to this section">#</a></h4>
+<p>Unit identities are locked in the <a href="design-review.html#4-faction-scope-and-asymmetry-budget-high">design review</a>. This table places one per tier; the Tier 3 unit is the faction's capstone.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Faction</th><th scope="col">Tier 1</th><th scope="col">Tier 2</th><th scope="col">Tier 3</th></tr></thead>
+<tbody>
+<tr data-expression-tiers="black"><td>Black Ants</td><td>Durable logistics skirmisher: route guard and early raid interceptor; fits the Assigned Escort Bonus</td><td>Healer: mid-game sustain for consistent conversion; answers Weaver armor break and Fire burst windows</td><td>Escort tank (telegraphed taunt): fight-swing taunt protects the logistics column and baits damage off carriers or the Behemoth</td></tr>
+<tr data-expression-tiers="fire"><td>Fire Ants</td><td>Melee cleave DPS (medium health, low armor): light ground unit covered by the Fire production bonus</td><td>Slow flying suicide bombers (telegraphed AoE): Fire peaks at Tier 2 with Air, burst siege, and bombers together, the window for breaking defended corridors. Flyers cannot be Tier 1 under composite gating</td><td>AoE support buffer: a modest capstone that amplifies the swarm without fixing its late-game weakness to AoE</td></tr>
+<tr data-expression-tiers="weaver"><td>Weaver Ants</td><td>Ground suicide bomber: flank swings that back the opening's off-angle bank-line raids</td><td>Caster (slow, armor break): arrives with Siege; armor break makes platform siege viable, slow covers side-front retreats</td><td>Transport: high HP, carries allied units through anchors; the multi-front drop capstone. Its biomass haul arrives late by design</td></tr>
+</tbody>
+</table></div>
+<h4 id="v1-tier-3-upgrades">Tier 3 Upgrades <a class="anchor" href="#v1-tier-3-upgrades" aria-label="Link to this section">#</a></h4>
+<p>One hook upgrade and one unit upgrade per faction, under the <a href="tech-tree-operational-spec.html#tier-3-contract">Tier 3 upgrade rules</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Faction</th><th scope="col">Hook upgrade</th><th scope="col">Unit upgrade</th><th scope="col">Test watch</th></tr></thead>
+<tbody>
+<tr data-t3-upgrades="black"><td>Black Ants</td><td>Deep Corridors: larger Connected Route Bonus (carrier speed and capacity) on fully connected networks, so a cut costs more</td><td>Veteran Skirmishers: the Tier 1 skirmisher gains extra armor while assigned as an escort</td><td>Fire and Weaver must still be able to cut lanes against a connected Black player (Black vs Weaver, Black vs Fire suites)</td></tr>
+<tr data-t3-upgrades="fire"><td>Fire Ants</td><td>Brood Surge: designated light units train even faster, spending biomass faster against the harvesting weakness</td><td>Frenzied Cleavers: the Tier 1 cleave unit gains a short, bounded attack-speed burst after a kill</td><td>Starting point, revisit after playtests. Kill bursts must not make fights swingy; the role cost-efficiency band also measures the upgraded cleaver</td></tr>
+<tr data-t3-upgrades="weaver"><td>Weaver Ants</td><td>Extended Web: longer maximum anchor pair distance</td><td>Bomber: larger AoE radius</td><td>Anchor pings must still give defenders a reaction window at the longer distance; the larger bomber AoE must not lift Weaver's frontal sustain (Black vs Weaver suite)</td></tr>
+</tbody>
+</table></div>
 <h4 id="v1-anti-air-model">Anti-Air Model <a class="anchor" href="#v1-anti-air-model" aria-label="Link to this section">#</a></h4>
 <ul>
 <li>Anti-air is a capability, not a unit slot. Early anti-air is static defence; later, a faction's own air units act as anti-air.</li>
@@ -535,6 +555,7 @@
 <li><a href="#fire-vs-weaver">Fire vs Weaver</a>: two raid-oriented factions with weak frontal siege.</li>
 <li>Mirror matchups.</li>
 </ol>
+<p>Tier 2 spike checks: the Black vs Fire and Fire vs Weaver suites must test Fire's Tier 2 window (Air, burst siege, and bombers arriving together).</p>
 <p>Cross-matchup scenarios: <a href="#weaver-siege-platform">Weaver platform creep vs Black corridor defence</a>, and early air against spread-out Weaver platforms (Weaver has no ranged anti-air upgrade).</p>
 </section>
 
