@@ -20,6 +20,7 @@
   "citation": [
     "design-doc.html",
     "economy-design.html",
+    "potential-factions.html",
     "resource-ownership-spec.html",
     "technical-requirements.html"
   ]
@@ -37,6 +38,7 @@
   "references": [
     "design-doc",
     "economy-design",
+    "potential-factions",
     "resource-ownership-spec",
     "technical-requirements"
   ],
@@ -48,7 +50,16 @@
     "potential-factions",
     "technical-requirements"
   ],
-  "constants": {},
+  "constants": {
+    "tier2_earliest_s": "300",
+    "tier2_normal_min_s": "420",
+    "tier2_normal_max_s": "540",
+    "tier3_earliest_s": "780",
+    "tier3_normal_min_s": "960",
+    "tier3_normal_max_s": "1200",
+    "behemoth_first_normal_min_s": "1320",
+    "behemoth_first_normal_max_s": "1380"
+  },
   "sections": [
     {
       "id": "purpose",
@@ -155,7 +166,7 @@
 <li><a href="index.html">Overview</a></li>
 <li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html">Potential factions</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html" aria-current="page">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
-<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
 </ul>
@@ -172,7 +183,9 @@
 <li><a href="#baseline-principles">Baseline Principles</a>
 </li>
 <li><a href="#tier-model-v0">Tier Model (v0)</a>
-</li>
+<ul>
+<li><a href="#tier-3-contract">Tier 3 Contract</a></li>
+</ul></li>
 <li><a href="#unlock-graph-contract-placeholder">Unlock Graph Contract (Placeholder)</a>
 <ul>
 <li><a href="#building-nodes">Building Nodes</a></li>
@@ -252,67 +265,93 @@
 <li>They unlock stronger combat pressure options.</li>
 <li>They also unlock units/upgrades that can process larger biomass logistics loads.</li>
 </ul>
+<h3 id="tier-3-contract">Tier 3 Contract <a class="anchor" href="#tier-3-contract" aria-label="Link to this section">#</a></h3>
+<p>Tier 3 has the same shape for every faction, with faction-specific content:</p>
+<ul>
+<li>One faction-specific unit (the faction's Tier 3 expression unit; see <a href="potential-factions.html#v1-roster-slots">Roster Slots</a>).</li>
+<li>Two faction-specific tech upgrades: one hook upgrade (amplifies the faction's macro hook) and one unit upgrade (amplifies one of its expression or role units).</li>
+<li>A specific building or upgrade that unlocks Behemoth recruitment. Behemoths are not a plain tier unlock (see <a href="potential-factions.html#v1-behemoth-recruitment">Behemoth Recruitment</a>).</li>
+</ul>
+<p>Tier 3 upgrade rules:</p>
+<ul>
+<li>Upgrades amplify strengths and never soften the faction's hard weakness (see <a href="potential-factions.html#v1-launch-factions">Launch Factions</a>).</li>
+<li>Each upgrade is visible on the affected units or structures, per the <a href="#counterplay-and-telegraphing-contract">counterplay and telegraphing contract</a>.</li>
+</ul>
 </section>
 <section aria-labelledby="unlock-graph-contract-placeholder">
 <h2 id="unlock-graph-contract-placeholder">Unlock Graph Contract (Placeholder) <a class="anchor" href="#unlock-graph-contract-placeholder" aria-label="Link to this section">#</a></h2>
-<p>Node names are placeholders and should be replaced by faction-specific names later.</p>
+<p>All factions share one skeleton: the same nodes and the same edges. Each faction supplies its own names and content for every node, and every value (cost, build time, structure HP, unit stats) is tunable per faction. Node names here are placeholders. The unit contents of each class follow <a href="potential-factions.html#v1-roster-slots">Roster Slots</a>.</p>
 <h3 id="building-nodes">Building Nodes <a class="anchor" href="#building-nodes" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>B0: Colony Core (start).</li>
 <li>B1: Basic Infantry Production.</li>
 <li>B2: Logistics/Expansion Hub (placeholder for bank-route and throughput support).</li>
 <li>B3: Specialist Structure (faction overlay slot).</li>
+<li>B4: Behemoth unlock building (Tier 3).</li>
+<li>S1: Anti-air structure (Tier 1; applies <code>Latch and Grab</code>, see <a href="potential-factions.html#v1-anti-air-model">Anti-Air Model</a>).</li>
 </ul>
 <h3 id="upgrade-nodes">Upgrade Nodes <a class="anchor" href="#upgrade-nodes" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>U1: Tier 2 Access Gate.</li>
 <li>U2: Logistics Throughput Upgrade.</li>
-<li>U3: Specialist Mobility/Disruption Package.</li>
+<li>U3: Specialist Package (faction overlay; for example the Weaver <a href="potential-factions.html#weaver-siege-platform">siege platform</a>).</li>
 <li>U4: Tier 3 Access Gate.</li>
+<li>U5: Ranged anti-air upgrade (Black and Fire only; absent for Weaver).</li>
+<li>U6: Tier 3 faction upgrades (two upgrades, see <a href="#tier-3-contract">Tier 3 Contract</a>).</li>
 </ul>
 <h3 id="unit-class-unlock-nodes">Unit Class Unlock Nodes <a class="anchor" href="#unit-class-unlock-nodes" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>C1: Baseline frontline units.</li>
-<li>C2: Mid-tier pressure units.</li>
-<li>C3: Special-movement disruption units (ranged AoE, flyers, burrowers).</li>
-<li>C4: Behemoth-class swing units.</li>
+<li>C1: Tier 1 units: Warrior, Ranged, Expression 1.</li>
+<li>C2: Tier 2 units: Air, Siege, Expression 2.</li>
+<li>C3: Tier 3 faction unit: Expression 3.</li>
+<li>C4: Behemoth (recruit cooldown, high supply weight; see <a href="potential-factions.html#v1-behemoth-recruitment">Behemoth Recruitment</a>).</li>
 </ul>
 <h3 id="directed-dependencies-v0-placeholder">Directed Dependencies (v0 Placeholder) <a class="anchor" href="#directed-dependencies-v0-placeholder" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>B0 -&gt; B1 -&gt; U1 -&gt; C2.</li>
+<li>B0 -&gt; B1 -&gt; C1.</li>
+<li>B0 -&gt; S1.</li>
+<li>B1 + economy threshold gate -&gt; U1 -&gt; C2.</li>
+<li>U1 -&gt; U5.</li>
 <li>B1 + economy threshold gate -&gt; B2 -&gt; U2.</li>
-<li>B1 + U1 + economy threshold gate -&gt; B3 -&gt; U3 -&gt; C3.</li>
-<li>B3 + U4 + economy threshold gate -&gt; C4.</li>
+<li>U1 + economy threshold gate -&gt; B3 -&gt; U3.</li>
+<li>B3 + economy threshold gate -&gt; U4 -&gt; C3, U6, B4.</li>
+<li>B4 -&gt; C4.</li>
 </ul>
 <p>Notes:</p>
 <ul>
-<li>Economy threshold gate is currently modeled as a biomass-per-minute condition.</li>
+<li>Economy threshold gate measures total core-credited biomass so far in the match (only biomass deposited at the core counts; see <a href="resource-ownership-spec.html">Resource ownership</a>). Raids delay the gate in proportion to lost income instead of closing it, and progress is monotonic and shown as a progress bar. Each gated node has its own threshold.</li>
 <li>Exact threshold values are deferred until factions, map examples, and loop timings are more mature.</li>
+<li>Flyers (C2) and Behemoths (C4) meet the <a href="#gating-policy-for-high-impact-unit-types">composite gating policy</a> through their chains: a building, an upgrade, and the economy gate.</li>
 </ul>
 </section>
 <section aria-labelledby="interactive-unlock-graph">
 <h2 id="interactive-unlock-graph">Unlock Graph Diagram And Node Contract Table <a class="anchor" href="#interactive-unlock-graph" aria-label="Link to this section">#</a></h2>
 <p>This diagram and table render the placeholder dependencies from <a href="#unlock-graph-contract-placeholder">Unlock Graph Contract (Placeholder)</a> and fill the "tech graph diagram" and "per-node contract table" items of the <a href="#publishable-artifact-checklist-v0">Publishable Artifact Checklist (v0)</a>. They add no rules. Select a node (click or press Enter) to highlight everything it requires and everything it unlocks.</p>
 <figure>
-<svg id="tech-graph" class="diagram tech-graph" viewBox="0 0 950 540" role="group" aria-labelledby="tech-graph-title tech-graph-desc">
-<title id="tech-graph-title">Baseline tech unlock graph (v0 placeholder nodes)</title>
-<desc id="tech-graph-desc">Directed dependencies: B0 to B1 to U1 to C2. B1 plus the economy threshold gate to B2 to U2. B1 plus U1 plus the economy threshold gate to B3 to U3 to C3. B3 plus U4 plus the economy threshold gate to C4. C1 and U4 have no prerequisite listed.</desc>
+<svg id="tech-graph" class="diagram tech-graph" viewBox="0 0 950 560" role="group" aria-labelledby="tech-graph-title tech-graph-desc">
+<title id="tech-graph-title">Shared tech unlock skeleton (v0 placeholder nodes)</title>
+<desc id="tech-graph-desc">Directed dependencies: B0 to B1 to C1. B0 to S1. B1 plus the economy threshold gate to U1 to C2. U1 to U5. B1 plus the economy threshold gate to B2 to U2. U1 plus the economy threshold gate to B3 to U3. B3 plus the economy threshold gate to U4. U4 to C3, U6, and B4. B4 to C4.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
 <g class="edges">
 <path data-from="B0" data-to="B1" d="M170,69 L210,69" fill="none" marker-end="url(#arrow)"/>
+<path data-from="B0" data-to="S1" d="M95,98 V289 H210" fill="none" marker-end="url(#arrow)"/>
+<path data-from="B1" data-to="C1" d="M285,98 L285,150" fill="none" marker-end="url(#arrow)"/>
 <path data-from="B1" data-to="U1" d="M360,69 L400,69" fill="none" marker-end="url(#arrow)"/>
+<path data-from="B1" data-to="B2" d="M360,88 H370 V500 H400" fill="none" marker-end="url(#arrow)"/>
+<path data-from="GATE" data-to="U1" d="M170,378 H380 V84 H400" fill="none" marker-end="url(#arrow)"/>
+<path data-from="GATE" data-to="B3" d="M170,388 H388 V194 H400" fill="none" marker-end="url(#arrow)"/>
+<path data-from="GATE" data-to="U4" d="M170,399 L400,399" fill="none" marker-end="url(#arrow)"/>
+<path data-from="GATE" data-to="B2" d="M95,428 V514 H400" fill="none" marker-end="url(#arrow)"/>
 <path data-from="U1" data-to="C2" d="M550,69 L590,69" fill="none" marker-end="url(#arrow)"/>
-<path data-from="U1" data-to="B3" d="M475,98 L475,170" fill="none" marker-end="url(#arrow)"/>
-<path data-from="B3" data-to="U3" d="M550,199 L590,199" fill="none" marker-end="url(#arrow)"/>
-<path data-from="U3" data-to="C3" d="M740,199 L780,199" fill="none" marker-end="url(#arrow)"/>
-<path data-from="B2" data-to="U2" d="M550,329 L590,329" fill="none" marker-end="url(#arrow)"/>
-<path data-from="U4" data-to="C4" d="M740,459 L780,459" fill="none" marker-end="url(#arrow)"/>
-<path data-from="B1" data-to="B3" d="M260,98 V187 H400" fill="none" marker-end="url(#arrow)"/>
-<path data-from="B1" data-to="B2" d="M310,98 V341 H400" fill="none" marker-end="url(#arrow)"/>
-<path data-from="GATE" data-to="B3" d="M170,256 H190 V211 H400" fill="none" marker-end="url(#arrow)"/>
-<path data-from="GATE" data-to="B2" d="M170,284 H190 V317 H400" fill="none" marker-end="url(#arrow)"/>
-<path data-from="B3" data-to="C4" d="M550,213 H570 V395 H855 V430" fill="none" marker-end="url(#arrow)"/>
-<path data-from="GATE" data-to="C4" d="M95,299 V515 H855 V488" fill="none" marker-end="url(#arrow)"/>
+<path data-from="U1" data-to="U5" d="M475,40 V20 H855 V40" fill="none" marker-end="url(#arrow)"/>
+<path data-from="U1" data-to="B3" d="M475,98 L475,150" fill="none" marker-end="url(#arrow)"/>
+<path data-from="B3" data-to="U3" d="M550,179 L590,179" fill="none" marker-end="url(#arrow)"/>
+<path data-from="B3" data-to="U4" d="M475,208 L475,370" fill="none" marker-end="url(#arrow)"/>
+<path data-from="B2" data-to="U2" d="M550,509 L590,509" fill="none" marker-end="url(#arrow)"/>
+<path data-from="U4" data-to="C3" d="M520,370 V289 H590" fill="none" marker-end="url(#arrow)"/>
+<path data-from="U4" data-to="B4" d="M550,399 L590,399" fill="none" marker-end="url(#arrow)"/>
+<path data-from="U4" data-to="U6" d="M550,412 H570 V344 H765 V289 H780" fill="none" marker-end="url(#arrow)"/>
+<path data-from="B4" data-to="C4" d="M740,399 L780,399" fill="none" marker-end="url(#arrow)"/>
 </g>
 <g class="nodes">
 <g class="tech-node" data-node="B0" data-kind="building" data-label="Colony Core (start)">
@@ -327,95 +366,123 @@
 <text x="285" y="72" text-anchor="middle">Basic Infantry</text>
 <text x="285" y="86" text-anchor="middle">Production</text>
 </g>
+<g class="tech-node" data-node="C1" data-kind="unit" data-label="Tier 1 units" data-note="Warrior, Ranged, and the Tier 1 expression unit.">
+<rect x="210" y="150" width="150" height="58" rx="8"/>
+<text class="node-id" x="285" y="166" text-anchor="middle">C1</text>
+<text x="285" y="182" text-anchor="middle">Tier 1 units</text>
+<text x="285" y="196" text-anchor="middle">Warrior, Ranged, Expr 1</text>
+</g>
+<g class="tech-node" data-node="S1" data-kind="building" data-label="Anti-air structure" data-note="Tier 1 static anti-air; forces air units to land for ground units to finish.">
+<rect x="210" y="260" width="150" height="58" rx="8"/>
+<text class="node-id" x="285" y="276" text-anchor="middle">S1</text>
+<text x="285" y="292" text-anchor="middle">Anti-air structure</text>
+<text x="285" y="306" text-anchor="middle">(Latch and Grab)</text>
+</g>
+<g class="tech-node" data-node="GATE" data-kind="gate" data-label="Economy threshold gate" data-note="Total core-credited biomass so far in the match; exact values are deferred.">
+<rect x="20" y="370" width="150" height="58" rx="8"/>
+<text class="node-id" x="95" y="386" text-anchor="middle">GATE</text>
+<text x="95" y="402" text-anchor="middle">Economy threshold</text>
+<text x="95" y="416" text-anchor="middle">gate</text>
+</g>
 <g class="tech-node" data-node="U1" data-kind="upgrade" data-label="Tier 2 Access Gate">
 <rect x="400" y="40" width="150" height="58" rx="8"/>
 <text class="node-id" x="475" y="56" text-anchor="middle">U1</text>
 <text x="475" y="72" text-anchor="middle">Tier 2 Access</text>
 <text x="475" y="86" text-anchor="middle">Gate</text>
 </g>
-<g class="tech-node" data-node="C2" data-kind="unit" data-label="Mid-tier pressure units">
+<g class="tech-node" data-node="C2" data-kind="unit" data-label="Tier 2 units" data-note="Air, Siege, and the Tier 2 expression unit. Flyers: composite gating applies.">
 <rect x="590" y="40" width="150" height="58" rx="8"/>
 <text class="node-id" x="665" y="56" text-anchor="middle">C2</text>
-<text x="665" y="72" text-anchor="middle">Mid-tier</text>
-<text x="665" y="86" text-anchor="middle">pressure units</text>
+<text x="665" y="72" text-anchor="middle">Tier 2 units</text>
+<text x="665" y="86" text-anchor="middle">Air, Siege, Expr 2</text>
 </g>
-<g class="tech-node unspecified" data-node="C1" data-kind="unit" data-label="Baseline frontline units" data-note="The spec lists this unit class without a prerequisite in the directed dependencies.">
+<g class="tech-node" data-node="U5" data-kind="upgrade" data-label="Ranged anti-air upgrade" data-note="Faction overlay: Black and Fire only; absent for Weaver.">
 <rect x="780" y="40" width="150" height="58" rx="8"/>
-<text class="node-id" x="855" y="56" text-anchor="middle">C1</text>
-<text x="855" y="72" text-anchor="middle">Baseline</text>
-<text x="855" y="86" text-anchor="middle">frontline units</text>
+<text class="node-id" x="855" y="56" text-anchor="middle">U5</text>
+<text x="855" y="72" text-anchor="middle">Ranged anti-air</text>
+<text x="855" y="86" text-anchor="middle">upgrade</text>
 </g>
 <g class="tech-node" data-node="B3" data-kind="building" data-label="Specialist Structure" data-note="Faction overlay slot.">
-<rect x="400" y="170" width="150" height="58" rx="8"/>
-<text class="node-id" x="475" y="186" text-anchor="middle">B3</text>
-<text x="475" y="202" text-anchor="middle">Specialist Structure</text>
-<text x="475" y="216" text-anchor="middle">(faction overlay slot)</text>
+<rect x="400" y="150" width="150" height="58" rx="8"/>
+<text class="node-id" x="475" y="166" text-anchor="middle">B3</text>
+<text x="475" y="182" text-anchor="middle">Specialist Structure</text>
+<text x="475" y="196" text-anchor="middle">(faction overlay slot)</text>
 </g>
-<g class="tech-node" data-node="U3" data-kind="upgrade" data-label="Specialist Mobility/Disruption Package">
-<rect x="590" y="170" width="150" height="58" rx="8"/>
-<text class="node-id" x="665" y="186" text-anchor="middle">U3</text>
-<text x="665" y="202" text-anchor="middle">Specialist Mobility/</text>
-<text x="665" y="216" text-anchor="middle">Disruption Package</text>
+<g class="tech-node" data-node="U3" data-kind="upgrade" data-label="Specialist Package" data-note="Faction overlay, for example the Weaver siege platform.">
+<rect x="590" y="150" width="150" height="58" rx="8"/>
+<text class="node-id" x="665" y="166" text-anchor="middle">U3</text>
+<text x="665" y="182" text-anchor="middle">Specialist Package</text>
+<text x="665" y="196" text-anchor="middle">(faction overlay)</text>
 </g>
-<g class="tech-node" data-node="C3" data-kind="unit" data-label="Special-movement disruption units" data-note="Ranged AoE, flyers, burrowers. High-impact: composite gating applies.">
-<rect x="780" y="170" width="150" height="58" rx="8"/>
-<text class="node-id" x="855" y="186" text-anchor="middle">C3</text>
-<text x="855" y="202" text-anchor="middle">Special-movement</text>
-<text x="855" y="216" text-anchor="middle">disruption units</text>
+<g class="tech-node" data-node="U4" data-kind="upgrade" data-label="Tier 3 Access Gate">
+<rect x="400" y="370" width="150" height="58" rx="8"/>
+<text class="node-id" x="475" y="386" text-anchor="middle">U4</text>
+<text x="475" y="402" text-anchor="middle">Tier 3 Access</text>
+<text x="475" y="416" text-anchor="middle">Gate</text>
+</g>
+<g class="tech-node" data-node="C3" data-kind="unit" data-label="Tier 3 faction unit" data-note="The Tier 3 expression unit.">
+<rect x="590" y="260" width="150" height="58" rx="8"/>
+<text class="node-id" x="665" y="276" text-anchor="middle">C3</text>
+<text x="665" y="292" text-anchor="middle">Tier 3 faction unit</text>
+<text x="665" y="306" text-anchor="middle">(Expr 3)</text>
+</g>
+<g class="tech-node" data-node="U6" data-kind="upgrade" data-label="Tier 3 faction upgrades" data-note="Two faction-specific upgrades.">
+<rect x="780" y="260" width="150" height="58" rx="8"/>
+<text class="node-id" x="855" y="276" text-anchor="middle">U6</text>
+<text x="855" y="292" text-anchor="middle">Tier 3 faction</text>
+<text x="855" y="306" text-anchor="middle">upgrades (two)</text>
+</g>
+<g class="tech-node" data-node="B4" data-kind="building" data-label="Behemoth unlock building">
+<rect x="590" y="370" width="150" height="58" rx="8"/>
+<text class="node-id" x="665" y="386" text-anchor="middle">B4</text>
+<text x="665" y="402" text-anchor="middle">Behemoth unlock</text>
+<text x="665" y="416" text-anchor="middle">building</text>
+</g>
+<g class="tech-node" data-node="C4" data-kind="unit" data-label="Behemoth" data-note="High-impact: composite gating applies. Recruit cooldown, no alive cap, high supply weight.">
+<rect x="780" y="370" width="150" height="58" rx="8"/>
+<text class="node-id" x="855" y="386" text-anchor="middle">C4</text>
+<text x="855" y="402" text-anchor="middle">Behemoth</text>
+<text x="855" y="416" text-anchor="middle">(recruit cooldown)</text>
 </g>
 <g class="tech-node" data-node="B2" data-kind="building" data-label="Logistics/Expansion Hub" data-note="Placeholder for bank-route and throughput support.">
-<rect x="400" y="300" width="150" height="58" rx="8"/>
-<text class="node-id" x="475" y="316" text-anchor="middle">B2</text>
-<text x="475" y="332" text-anchor="middle">Logistics/Expansion</text>
-<text x="475" y="346" text-anchor="middle">Hub</text>
+<rect x="400" y="480" width="150" height="58" rx="8"/>
+<text class="node-id" x="475" y="496" text-anchor="middle">B2</text>
+<text x="475" y="512" text-anchor="middle">Logistics/Expansion</text>
+<text x="475" y="526" text-anchor="middle">Hub</text>
 </g>
 <g class="tech-node" data-node="U2" data-kind="upgrade" data-label="Logistics Throughput Upgrade">
-<rect x="590" y="300" width="150" height="58" rx="8"/>
-<text class="node-id" x="665" y="316" text-anchor="middle">U2</text>
-<text x="665" y="332" text-anchor="middle">Logistics Throughput</text>
-<text x="665" y="346" text-anchor="middle">Upgrade</text>
-</g>
-<g class="tech-node unspecified" data-node="U4" data-kind="upgrade" data-label="Tier 3 Access Gate" data-note="The spec lists this upgrade without a prerequisite in the directed dependencies.">
-<rect x="590" y="430" width="150" height="58" rx="8"/>
-<text class="node-id" x="665" y="446" text-anchor="middle">U4</text>
-<text x="665" y="462" text-anchor="middle">Tier 3 Access</text>
-<text x="665" y="476" text-anchor="middle">Gate</text>
-</g>
-<g class="tech-node" data-node="C4" data-kind="unit" data-label="Behemoth-class swing units" data-note="High-impact: composite gating applies.">
-<rect x="780" y="430" width="150" height="58" rx="8"/>
-<text class="node-id" x="855" y="446" text-anchor="middle">C4</text>
-<text x="855" y="462" text-anchor="middle">Behemoth-class</text>
-<text x="855" y="476" text-anchor="middle">swing units</text>
-</g>
-<g class="tech-node" data-node="GATE" data-kind="gate" data-label="Economy threshold gate" data-note="Modeled as a biomass-per-minute condition; exact values are deferred.">
-<rect x="20" y="241" width="150" height="58" rx="8"/>
-<text class="node-id" x="95" y="257" text-anchor="middle">Gate</text>
-<text x="95" y="273" text-anchor="middle">Economy threshold</text>
-<text x="95" y="287" text-anchor="middle">gate</text>
+<rect x="590" y="480" width="150" height="58" rx="8"/>
+<text class="node-id" x="665" y="496" text-anchor="middle">U2</text>
+<text x="665" y="512" text-anchor="middle">Logistics Throughput</text>
+<text x="665" y="526" text-anchor="middle">Upgrade</text>
 </g>
 </g>
 </svg>
-<figcaption>Solid boxes are nodes from the contract; the dashed box is the economy threshold gate condition. Dashed outlines (C1, U4) mark nodes the spec lists without any prerequisite. An arrow means "required by"; a node with several incoming arrows requires all of them.</figcaption>
+<figcaption>Solid boxes are nodes from the contract; the dashed box is the economy threshold gate condition. Every faction shares this skeleton with its own names and values; U3 and U5 are faction overlays. An arrow means "required by"; a node with several incoming arrows requires all of them.</figcaption>
 </figure>
 <p class="widget-bar"><button type="button" id="tech-reset" class="btn">Clear selection</button></p>
 <div id="tech-detail" class="widget tech-detail" aria-live="polite">Select a node to see what it requires and what it unlocks.</div>
 <h3 id="per-node-contract-table">Per-node contract table <a class="anchor" href="#per-node-contract-table" aria-label="Link to this section">#</a></h3>
-<p>Cost, build time, and counterplay notes are deferred by this spec (see <a href="#open-items-to-resolve-in-next-pass">Open Items To Resolve In Next Pass</a>); they are marked "Deferred" until set.</p>
+<p>Values are set per faction on the shared skeleton. Cost, build time, and counterplay notes are deferred by this spec (see <a href="#open-items-to-resolve-in-next-pass">Open Items To Resolve In Next Pass</a>); they are marked "Deferred" until set.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Node</th><th scope="col">Name (placeholder)</th><th scope="col">Type</th><th scope="col">Requires (all of)</th><th scope="col">Directly unlocks</th><th scope="col">Cost</th><th scope="col">Build time</th><th scope="col">Counterplay notes</th></tr></thead>
 <tbody>
-<tr><th scope="row">B0</th><td>Colony Core (start)</td><td>Building</td><td>None listed</td><td>B1</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">B1</th><td>Basic Infantry Production</td><td>Building</td><td>B0</td><td>U1, B3, B2</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">B0</th><td>Colony Core (start)</td><td>Building</td><td>None (start)</td><td>B1, S1</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">B1</th><td>Basic Infantry Production</td><td>Building</td><td>B0</td><td>C1, U1, B2</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
 <tr><th scope="row">B2</th><td>Logistics/Expansion Hub</td><td>Building</td><td>B1, Economy threshold gate</td><td>U2</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">B3</th><td>Specialist Structure</td><td>Building</td><td>U1, B1, Economy threshold gate</td><td>U3, C4</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">U1</th><td>Tier 2 Access Gate</td><td>Upgrade</td><td>B1</td><td>C2, B3</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">B3</th><td>Specialist Structure</td><td>Building</td><td>Economy threshold gate, U1</td><td>U3, U4</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">B4</th><td>Behemoth unlock building</td><td>Building</td><td>U4</td><td>C4</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">S1</th><td>Anti-air structure</td><td>Building</td><td>B0</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">U1</th><td>Tier 2 Access Gate</td><td>Upgrade</td><td>B1, Economy threshold gate</td><td>C2, U5, B3</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
 <tr><th scope="row">U2</th><td>Logistics Throughput Upgrade</td><td>Upgrade</td><td>B2</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">U3</th><td>Specialist Mobility/Disruption Package</td><td>Upgrade</td><td>B3</td><td>C3</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">U4</th><td>Tier 3 Access Gate</td><td>Upgrade</td><td>None listed</td><td>C4</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">C1</th><td>Baseline frontline units</td><td>Unit class unlock</td><td>None listed</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">C2</th><td>Mid-tier pressure units</td><td>Unit class unlock</td><td>U1</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">C3</th><td>Special-movement disruption units</td><td>Unit class unlock</td><td>U3</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
-<tr><th scope="row">C4</th><td>Behemoth-class swing units</td><td>Unit class unlock</td><td>U4, B3, Economy threshold gate</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">U3</th><td>Specialist Package</td><td>Upgrade</td><td>B3</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">U4</th><td>Tier 3 Access Gate</td><td>Upgrade</td><td>Economy threshold gate, B3</td><td>C3, B4, U6</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">U5</th><td>Ranged anti-air upgrade</td><td>Upgrade</td><td>U1</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">U6</th><td>Tier 3 faction upgrades</td><td>Upgrade</td><td>U4</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">C1</th><td>Tier 1 units</td><td>Unit class unlock</td><td>B1</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">C2</th><td>Tier 2 units</td><td>Unit class unlock</td><td>U1</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">C3</th><td>Tier 3 faction unit</td><td>Unit class unlock</td><td>U4</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
+<tr><th scope="row">C4</th><td>Behemoth</td><td>Unit class unlock</td><td>B4</td><td>None listed</td><td>Deferred</td><td>Deferred</td><td>Deferred</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -447,18 +514,29 @@
 </section>
 <section aria-labelledby="timing-windows">
 <h2 id="timing-windows">Timing Windows <a class="anchor" href="#timing-windows" aria-label="Link to this section">#</a></h2>
-<p>Exact earliest timestamps are intentionally deferred.</p>
-<p>Deferred timing set:</p>
+<p>Tier timing targets for a 1v1 standard match (30 to 45 minutes). "Earliest" is a dedicated rush; "normal" is a balanced build. Values are in seconds and are tunables.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Milestone</th><th scope="col">Earliest</th><th scope="col">Normal build</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tier 2 (U1 complete)</th><td><code data-constant="tier2_earliest_s" data-value="300">tier2_earliest_s = 300</code> (5:00)</td><td><code data-constant="tier2_normal_min_s" data-value="420">tier2_normal_min_s = 420</code> to <code data-constant="tier2_normal_max_s" data-value="540">tier2_normal_max_s = 540</code> (7:00 to 9:00)</td></tr>
+<tr><th scope="row">Tier 3 (U4 complete)</th><td><code data-constant="tier3_earliest_s" data-value="780">tier3_earliest_s = 780</code> (13:00)</td><td><code data-constant="tier3_normal_min_s" data-value="960">tier3_normal_min_s = 960</code> to <code data-constant="tier3_normal_max_s" data-value="1200">tier3_normal_max_s = 1200</code> (16:00 to 20:00)</td></tr>
+<tr><th scope="row">First Behemoth fielded</th><td>Deferred</td><td><code data-constant="behemoth_first_normal_min_s" data-value="1320">behemoth_first_normal_min_s = 1320</code> to <code data-constant="behemoth_first_normal_max_s" data-value="1380">behemoth_first_normal_max_s = 1380</code> (22:00 to 23:00)</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li>Tier 2 lands around the faction contracts' first-8-minute window, so the opening is decided by Tier 1 routes, raids, and banks.</li>
+<li>The first Behemoth lands some time after a normal Tier 3, leaving room for the Tier 3 faction unit and upgrades first.</li>
+<li>Short skirmishes (15 to 20 minutes) reach Tier 2 and may touch Tier 3; they rarely see a Behemoth.</li>
+</ul>
+<p>Still deferred:</p>
 <ul>
 <li>First meaningful combat upgrade.</li>
 <li>First mobility/vision utility unlock.</li>
-<li>First siege or base-break option.</li>
-<li>First anti-air answer.</li>
-<li>First endgame-cap swing unit/effect.</li>
 </ul>
-<p>Reason for deferment:</p>
+<p>Follow from the table: the first siege or base-break option arrives with Tier 2 (Siege is a Tier 2 unit), the first anti-air answer is the Tier 1 S1 structure, and the first endgame swing unit is the Behemoth.</p>
+<p>Reason for the remaining deferment:</p>
 <ul>
-<li>Current project phase lacks finalized faction roster, complete combat spec, and map fairness examples needed to set durable timing targets.</li>
+<li>These depend on the named upgrades per faction, which are not yet defined.</li>
 </ul>
 </section>
 <section aria-labelledby="failed-rush-recovery-and-risk-budget">
@@ -572,7 +650,7 @@
 </ul>
 </section>
 
-<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="design-doc.html">Design document</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li></ul></div></aside>
+<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="design-doc.html">Design document</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li></ul></div></aside>
 </main>
 </div>
 <footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>

@@ -52,7 +52,10 @@
   ],
   "referencedBy": [
     "art-direction",
-    "index"
+    "index",
+    "combat-spec",
+    "economy-design",
+    "tech-tree-operational-spec"
   ],
   "constants": {},
   "sections": [
@@ -271,7 +274,7 @@
 <li><a href="index.html">Overview</a></li>
 <li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html" aria-current="page">Potential factions</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
-<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
 </ul>
@@ -333,6 +336,7 @@
 <li><a href="#weaknesses-3">Weaknesses</a></li>
 <li><a href="#counterplay-windows-3">Counterplay windows</a></li>
 <li><a href="#first-8-minute-strategic-incentive-3">First 8-minute strategic incentive</a></li>
+<li><a href="#weaver-siege-platform">Siege Platform</a></li>
 </ul></li>
 <li><a href="#4-army-ants">4) Army Ants</a>
 <ul>
@@ -471,9 +475,75 @@
 <p>Army, Leafcutter, Trap-jaw, and Honeypot Ants are post-launch scope.</p>
 <h3 id="v1-rosters">Rosters <a class="anchor" href="#v1-rosters" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>Each launch faction has one worker and eight combat units.</li>
-<li>Only the three faction-expression units per faction are defined. The remaining five slots are unspecified placeholders until combat balance playtests show what each faction needs.</li>
-<li>Rosters must still cover ground line warrior, air, anti-air, behemoth, and a siege-capable answer, and all factions have Tier 1 anti-air parity.</li>
+<li>Each launch faction has one worker and eight combat units: five role units and three faction-expression units.</li>
+<li>Every unit is distinct per faction. Role units fill the same role and counter relationships, not a shared stat template; for example, the Black Ant warrior can be more expensive and stronger than the Weaver warrior. Role units are kept comparable by the <a href="combat-spec.html#role-cost-efficiency-band">role cost-efficiency band</a>.</li>
+<li>Roles and slot placement are locked. Stats and costs stay tunables until combat balance playtests.</li>
+</ul>
+<h4 id="v1-roster-slots">Roster Slots <a class="anchor" href="#v1-roster-slots" aria-label="Link to this section">#</a></h4>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Slot</th><th scope="col">Kind</th><th scope="col">Unlock</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr data-slot="warrior"><td>Warrior</td><td>Role unit</td><td>Tier 1</td><td>Ground line unit.</td></tr>
+<tr data-slot="ranged"><td>Ranged</td><td>Role unit</td><td>Tier 1</td><td>Attacks ground only by default. Some factions can upgrade it to hit air (see <a href="#v1-anti-air-model">Anti-Air Model</a>).</td></tr>
+<tr data-slot="air"><td>Air</td><td>Role unit</td><td>Tier 2</td><td>Raider and the mobile anti-air counter (air-superiority role).</td></tr>
+<tr data-slot="siege"><td>Siege</td><td>Role unit</td><td>Tier 2</td><td>Separate from the Behemoth. Siege reliability is graded per faction (see <a href="#v1-siege-grading">Siege Grading</a>).</td></tr>
+<tr data-slot="behemoth"><td>Behemoth</td><td>Role unit</td><td>Tier 3 building or upgrade</td><td>Not a plain tier unlock (see <a href="#v1-behemoth-recruitment">Behemoth Recruitment</a>).</td></tr>
+<tr data-slot="expression-t1"><td>Expression 1</td><td>Faction-expression unit</td><td>Tier 1</td><td>Faction identity in the opening.</td></tr>
+<tr data-slot="expression-t2"><td>Expression 2</td><td>Faction-expression unit</td><td>Tier 2</td><td>Faction identity in the mid game.</td></tr>
+<tr data-slot="expression-t3"><td>Expression 3</td><td>Faction-expression unit</td><td>Tier 3</td><td>The Tier 3 faction-specific unit (see <a href="tech-tree-operational-spec.html#tier-3-contract">Tier 3 contract</a>).</td></tr>
+</tbody>
+</table></div>
+<h4 id="v1-expression-unit-tiers">Expression Unit Tiers <a class="anchor" href="#v1-expression-unit-tiers" aria-label="Link to this section">#</a></h4>
+<p>Unit identities are locked in the <a href="design-review.html#4-faction-scope-and-asymmetry-budget-high">design review</a>. This table places one per tier; the Tier 3 unit is the faction's capstone.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Faction</th><th scope="col">Tier 1</th><th scope="col">Tier 2</th><th scope="col">Tier 3</th></tr></thead>
+<tbody>
+<tr data-expression-tiers="black"><td>Black Ants</td><td>Durable logistics skirmisher: route guard and early raid interceptor; fits the Assigned Escort Bonus</td><td>Healer: mid-game sustain for consistent conversion; answers Weaver armor break and Fire burst windows</td><td>Escort tank (telegraphed taunt): fight-swing taunt protects the logistics column and baits damage off carriers or the Behemoth</td></tr>
+<tr data-expression-tiers="fire"><td>Fire Ants</td><td>Melee cleave DPS (medium health, low armor): light ground unit covered by the Fire production bonus</td><td>Slow flying suicide bombers (telegraphed AoE): Fire peaks at Tier 2 with Air, burst siege, and bombers together, the window for breaking defended corridors. Flyers cannot be Tier 1 under composite gating</td><td>AoE support buffer: a modest capstone that amplifies the swarm without fixing its late-game weakness to AoE</td></tr>
+<tr data-expression-tiers="weaver"><td>Weaver Ants</td><td>Ground suicide bomber: flank swings that back the opening's off-angle bank-line raids</td><td>Caster (slow, armor break): arrives with Siege; armor break makes platform siege viable, slow covers side-front retreats</td><td>Transport: high HP, carries allied units through anchors; the multi-front drop capstone. Its biomass haul arrives late by design</td></tr>
+</tbody>
+</table></div>
+<h4 id="v1-tier-3-upgrades">Tier 3 Upgrades <a class="anchor" href="#v1-tier-3-upgrades" aria-label="Link to this section">#</a></h4>
+<p>One hook upgrade and one unit upgrade per faction, under the <a href="tech-tree-operational-spec.html#tier-3-contract">Tier 3 upgrade rules</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Faction</th><th scope="col">Hook upgrade</th><th scope="col">Unit upgrade</th><th scope="col">Test watch</th></tr></thead>
+<tbody>
+<tr data-t3-upgrades="black"><td>Black Ants</td><td>Deep Corridors: larger Connected Route Bonus (carrier speed and capacity) on fully connected networks, so a cut costs more</td><td>Veteran Skirmishers: the Tier 1 skirmisher gains extra armor while assigned as an escort</td><td>Fire and Weaver must still be able to cut lanes against a connected Black player (Black vs Weaver, Black vs Fire suites)</td></tr>
+<tr data-t3-upgrades="fire"><td>Fire Ants</td><td>Brood Surge: designated light units train even faster, spending biomass faster against the harvesting weakness</td><td>Frenzied Cleavers: the Tier 1 cleave unit gains a short, bounded attack-speed burst after a kill</td><td>Starting point, revisit after playtests. Kill bursts must not make fights swingy; the role cost-efficiency band also measures the upgraded cleaver</td></tr>
+<tr data-t3-upgrades="weaver"><td>Weaver Ants</td><td>Extended Web: longer maximum anchor pair distance</td><td>Bomber: larger AoE radius</td><td>Anchor pings must still give defenders a reaction window at the longer distance; the larger bomber AoE must not lift Weaver's frontal sustain (Black vs Weaver suite)</td></tr>
+</tbody>
+</table></div>
+<h4 id="v1-anti-air-model">Anti-Air Model <a class="anchor" href="#v1-anti-air-model" aria-label="Link to this section">#</a></h4>
+<ul>
+<li>Anti-air is a capability, not a unit slot. Early anti-air is static defence; later, a faction's own air units act as anti-air.</li>
+<li>Every launch faction has a Tier 1 anti-air defence structure, with faction-specific flavour. Following the <a href="combat-spec.html#structure-combat-policy">structure combat policy</a>, it is utility-control: it applies the universal <a href="economy-design.html#3-aerial-logistics-and-survivability"><code>Latch and Grab</code></a> anti-air action to force air units to land, and ground units finish them. A base with no ground defenders cannot stop air with structures alone.</li>
+<li>Tier 2 Air units are each faction's mobile anti-air counter.</li>
+<li>The Tier 1 Ranged unit can be upgraded to hit air depending on faction:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Faction</th><th scope="col">Ranged anti-air upgrade</th><th scope="col">Intent</th></tr></thead>
+<tbody>
+<tr data-faction-aa="black"><td>Black Ants</td><td>Yes, Tier 2</td><td>Can escort corridors and pass-through banks away from static defence.</td></tr>
+<tr data-faction-aa="fire"><td>Fire Ants</td><td>Yes, Tier 2, costly; skipped by default</td><td>Fire answers air with tempo and its Air unit. The upgrade is a deliberate trade against its light-unit economy.</td></tr>
+<tr data-faction-aa="weaver"><td>Weaver Ants</td><td>No</td><td>Air is the readable counter to spread-out Weaver platforms. Weaver defends with network redeploy and its Air unit.</td></tr>
+</tbody>
+</table></div>
+<p>Upgraded ranged units deal reduced damage to air and have a shorter range against air than against ground. The upgrade lets a massed front army contest air (unless the raider is target-firing workers). It must not let thin escorts spread along a route deny air raids: an unguarded, unattended stretch of a logistics column stays a successful raid target. The <a href="combat-spec.html#scenario-categories">column air-raid scenario</a> enforces this.</p>
+<h4 id="v1-siege-grading">Siege Grading <a class="anchor" href="#v1-siege-grading" aria-label="Link to this section">#</a></h4>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Faction</th><th scope="col">Siege profile</th></tr></thead>
+<tbody>
+<tr><td>Black Ants</td><td>Reliable siege.</td></tr>
+<tr><td>Fire Ants</td><td>Burst siege: high structure damage in a short, fragile window.</td></tr>
+<tr><td>Weaver Ants</td><td>Platform siege (see <a href="#weaver-siege-platform">Siege Platform</a>): weak but mobile when unmounted, extended range and vision when mounted on a Weaver-built platform.</td></tr>
+</tbody>
+</table></div>
+<h4 id="v1-behemoth-recruitment">Behemoth Recruitment <a class="anchor" href="#v1-behemoth-recruitment" aria-label="Link to this section">#</a></h4>
+<ul>
+<li>A specific Tier 3 building or upgrade unlocks recruitment (as in Dawn of War or Age of Mythology), under the existing <a href="tech-tree-operational-spec.html#gating-policy-for-high-impact-unit-types">composite gating</a>.</li>
+<li>No alive cap. A long cooldown separates recruits and the cost is moderate.</li>
+<li>Behemoths carry a high supply weight in the existing <a href="economy-design.html#upkeep-and-population-pressure">upkeep formula</a>. Because upkeep brackets scale with total military supply, each Behemoth raises upkeep for the whole army. Fielding one or more is an expensive gamble that can break a stalemate.</li>
+<li>Hovering the supply readout breaks supply use down into military, workers, and Behemoths.</li>
 </ul>
 <h3 id="v1-no-go-rules">No-Go Rules <a class="anchor" href="#v1-no-go-rules" aria-label="Link to this section">#</a></h3>
 <p>Factions carry no separate no-go list. The <a href="#shared-rules-and-asymmetry-budget">shared non-negotiables</a> apply to every faction.</p>
@@ -485,6 +555,8 @@
 <li><a href="#fire-vs-weaver">Fire vs Weaver</a>: two raid-oriented factions with weak frontal siege.</li>
 <li>Mirror matchups.</li>
 </ol>
+<p>Tier 2 spike checks: the Black vs Fire and Fire vs Weaver suites must test Fire's Tier 2 window (Air, burst siege, and bombers arriving together).</p>
+<p>Cross-matchup scenarios: <a href="#weaver-siege-platform">Weaver platform creep vs Black corridor defence</a>, and early air against spread-out Weaver platforms (Weaver has no ranged anti-air upgrade).</p>
 </section>
 
 <section aria-labelledby="recommended-faction-set">
@@ -519,8 +591,8 @@
 <li>Single-queue deterministic production sources.</li>
 <li>Soft-counter-first combat model with deterministic outcomes.</li>
 <li>Impassable water chokepoints in baseline map rules.</li>
-<li>Mandatory role-family coverage: Worker, Warrior, Air, Anti-air, Behemoth.</li>
-<li>Tier 1 anti-air parity: every launch faction has a viable early anti-air answer. Faction-specific anti-air strengths begin at Tier 2.</li>
+<li>Mandatory role coverage: Worker, Warrior, Ranged, Air, Siege, Behemoth (see <a href="#v1-roster-slots">Roster Slots</a>).</li>
+<li>Tier 1 anti-air parity: every launch faction can defend its base against early air with a Tier 1 static anti-air structure. Mobile anti-air strengths are faction-specific (see <a href="#v1-anti-air-model">Anti-Air Model</a>).</li>
 </ul>
 <h3 id="asymmetry-budget">Asymmetry budget <a class="anchor" href="#asymmetry-budget" aria-label="Link to this section">#</a></h3>
 <p>Each faction should vary mainly on:</p>
@@ -668,6 +740,11 @@
 </ul>
 <h3 id="first-8-minute-strategic-incentive-3">First 8-minute strategic incentive <a class="anchor" href="#first-8-minute-strategic-incentive-3" aria-label="Link to this section">#</a></h3>
 <p>Secure traversal options early, contest route edges, and convert mobility advantage into repeated bank-line disruptions.</p>
+<h3 id="weaver-siege-platform">Siege Platform <a class="anchor" href="#weaver-siege-platform" aria-label="Link to this section">#</a></h3>
+<p>Weaver siege comes from construction. Weaver builders can place a siege platform anywhere in vision; placement is not tied to the traversal network. A siege unit that mounts a platform gains range and vision after a deploy time. Unmounted, it is weak but mobile.</p>
+<p>Intent: Weaver holds the main front and opens side fronts with platforms, splitting the opponent's attention and disrupting their economy. There is no cap on active platforms. Siege units do not fight warriors, so a Weaver that stacks platforms on the main front falls behind in army; builders and unescorted platforms are raid targets.</p>
+<p>Tuning levers: platform cost, platform build time (a builder must stay in place), platform HP, deploy time, and siege unit cost. Values are deferred to playtests.</p>
+<p>Anti-degeneracy scenario: <strong>Weaver platform creep vs Black corridor defence</strong>. It fails if Weaver reaches the enemy base through platform creep while fielding a low warrior share. Pass criteria are deferred to playtests.</p>
 <hr />
 </section>
 <section aria-labelledby="4-army-ants" data-faction="army" data-faction-name="Army Ants">
@@ -1029,7 +1106,7 @@
 </ul>
 </section>
 
-<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="design-review.html">Design review</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="art-direction.html">Art direction</a></li></ul></div></aside>
+<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="design-review.html">Design review</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="art-direction.html">Art direction</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li></ul></div></aside>
 </main>
 </div>
 <footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>

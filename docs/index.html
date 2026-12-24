@@ -28,7 +28,11 @@
     "production-operations-spec.html",
     "resource-ownership-spec.html",
     "tech-tree-operational-spec.html",
-    "technical-requirements.html"
+    "technical-requirements.html",
+    "tech-stack-decision.html",
+    "fight-sandbox.html",
+    "movement-sandbox.html",
+    "gathering-sandbox.html"
   ]
 }
 </script>
@@ -52,7 +56,11 @@
     "production-operations-spec",
     "resource-ownership-spec",
     "tech-tree-operational-spec",
-    "technical-requirements"
+    "technical-requirements",
+    "tech-stack-decision",
+    "fight-sandbox",
+    "movement-sandbox",
+    "gathering-sandbox"
   ],
   "referencedBy": [],
   "constants": {},
@@ -91,7 +99,7 @@
 <li><a href="index.html" aria-current="page">Overview</a></li>
 <li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html">Potential factions</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
-<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
 </ul>
@@ -120,7 +128,7 @@
 <h3>Systems</h3>
 <ul class="card-grid"><li><a class="card" href="economy-design.html"><strong>Economy design</strong><span>Economy, biomass recovery, upkeep, logistics, and economy telemetry.</span><span class="badge" data-status="locked">Locked v0 constants</span></a></li><li><a class="card" href="resource-ownership-spec.html"><strong>Resource ownership</strong><span>Resource ownership, pickup conflicts, bank raids, processing, and audit logging.</span><span class="badge" data-status="locked">Locked for v0</span></a></li><li><a class="card" href="combat-spec.html"><strong>Combat</strong><span>Combat roles, damage model, counterplay, TTK targets, and determinism.</span><span class="badge" data-status="baseline">v0 baseline</span></a></li><li><a class="card" href="production-operations-spec.html"><strong>Production operations</strong><span>Construction, production queues, placement, refunds, spawning, and connectivity.</span><span class="badge" data-status="baseline">v0 baseline</span></a></li><li><a class="card" href="tech-tree-operational-spec.html"><strong>Tech tree</strong><span>Tech tiers, prerequisite structure, gating, and recovery policy.</span><span class="badge" data-status="placeholder">Placeholder-based v0 baseline</span></a></li><li><a class="card" href="match-termination-spec.html"><strong>Match termination</strong><span>Match outcomes, surrender, disconnects, resume flow, and replay metadata.</span><span class="badge" data-status="locked">Locked for v0</span></a></li><li><a class="card" href="ai-spec.html"><strong>AI</strong><span>AI tiers, strategic profiles, KPIs, exploit counters, and regression testing.</span><span class="badge" data-status="baseline">v1 baseline</span></a></li></ul>
 <h3>Technical</h3>
-<ul class="card-grid"><li><a class="card" href="technical-requirements.html"><strong>Technical requirements</strong><span>Presentation, unit scale, terrain constraints, and deterministic simulation requirements.</span><span class="badge" data-status="documented">Documented</span></a></li></ul>
+<ul class="card-grid"><li><a class="card" href="technical-requirements.html"><strong>Technical requirements</strong><span>Presentation, unit scale, terrain constraints, and deterministic simulation requirements.</span><span class="badge" data-status="documented">Documented</span></a></li><li><a class="card" href="tech-stack-decision.html"><strong>Tech stack decision</strong><span>Engine-free C++ simulation core, headless server, and Godot client and map editor.</span><span class="badge" data-status="locked">Decided</span></a></li><li><a class="card" href="fight-sandbox.html"><strong>Fight sandbox</strong><span>First slice of the C++ simulation core: playable combat in the browser, and the rule interpretations it makes.</span><span class="badge" data-status="draft">Exploration draft</span></a></li><li><a class="card" href="movement-sandbox.html"><strong>Movement sandbox</strong><span>Terrain, flow-field pathfinding, swarms at corners and chokepoints, playable in the browser on the real core.</span><span class="badge" data-status="draft">Exploration draft</span></a></li><li><a class="card" href="gathering-sandbox.html"><strong>Gathering sandbox</strong><span>Workers carry biomass from a regenerative site to the hive, playable in the browser on the real core.</span><span class="badge" data-status="draft">Exploration draft</span></a></li></ul>
 <h3>Process</h3>
 <ul class="card-grid"><li><a class="card" href="design-review.html"><strong>Design review</strong><span>Design-review decisions, gaps, and prioritization.</span><span class="badge" data-status="review">Review log</span></a></li></ul>
 <h3>Art</h3>
@@ -185,6 +193,26 @@
 <td><a href="technical-requirements.html"><a href="technical-requirements.html">technical-requirements.html</a></a></td>
 </tr>
 <tr>
+<td>Development tools, code architecture, and modding/editor technology</td>
+<td>Decided</td>
+<td><a href="tech-stack-decision.html">tech-stack-decision.html</a></td>
+</tr>
+<tr>
+<td>Simulation core first slice: playable combat sandbox and core rule interpretations</td>
+<td>Exploration draft</td>
+<td><a href="fight-sandbox.html">fight-sandbox.html</a></td>
+</tr>
+<tr>
+<td>Simulation core: terrain, pathfinding, swarm movement and group arrival</td>
+<td>Exploration draft</td>
+<td><a href="movement-sandbox.html">movement-sandbox.html</a></td>
+</tr>
+<tr>
+<td>Simulation core: regenerative-site gathering and hive deposit</td>
+<td>Exploration draft</td>
+<td><a href="gathering-sandbox.html">gathering-sandbox.html</a></td>
+</tr>
+<tr>
 <td>Candidate factions, asymmetry directions, matchup intent, and exception candidates</td>
 <td>Documented as design direction</td>
 <td><a href="potential-factions.html"><a href="potential-factions.html">potential-factions.html</a></a></td>
@@ -201,13 +229,12 @@
 <h2 id="left-to-document">Left To Document <a class="anchor" href="#left-to-document" aria-label="Link to this section">#</a></h2>
 <p>The following work is explicitly deferred or still identified as a gap:</p>
 <ul>
-<li>Final launch faction count, named faction rosters, unit stats, costs, and faction-specific production or connectivity exceptions.</li>
-<li>Concrete tech-tree artifacts: named nodes, costs, build times, economy thresholds, earliest unlock timings, opportunity-cost targets, and a graph diagram.</li>
-<li>AI specification with measurable difficulty tiers, behavioral KPIs, exploit handling, and regression scenarios.</li>
-<li>Technical performance and readability budget with FPS, frame-time, pathfinding, command-latency, 3D rendering and asset budgets, visual-legibility, and fallback-quality acceptance criteria.</li>
-<li>Map-generation and fairness specification covering spawn parity, route availability, biome variance, shoreline-event rules, and validation.</li>
-<li>Multiplayer skirmish requirements covering initial modes and team sizes, networking and desync strategy, lobby or matchmaking scope, anti-cheat boundaries, and v1 exclusions.</li>
-<li>Final combat readability limits for overlapping AoE, plus balance validation using faction-specific unit data.</li>
+<li>Unit stats and costs for the <a href="potential-factions.html#v1-roster-slots">locked roster slots</a>, and final unit names (role-first placeholders until art direction). Expression unit tiers and Tier 3 upgrades are set in <a href="potential-factions.html#v1-expression-unit-tiers">Expression Unit Tiers</a>.</li>
+<li>Per-faction tech-tree values on the <a href="tech-tree-operational-spec.html#unlock-graph-contract-placeholder">shared skeleton</a>: node names, costs, build times, economy gate thresholds, and opportunity-cost targets.</li>
+<li>AI regression details: the scenario list, seed count per scenario, ladder match count, exploit detection heuristics, and confirmation of the profile orderings (see <a href="ai-spec.html#open-items">AI open items</a>).</li>
+<li>Texture and memory (VRAM) budgets; triangle, draw-call, frame, and readability budgets are set in <a href="technical-requirements.html#performance-and-readability-budgets">Technical requirements</a>.</li>
+<li>Map validation run count and AI tier for the curated-pool runtime check (see <a href="level-design.html#map-generation-and-fairness">Map generation and fairness</a>).</li>
+<li>Balance validation using faction-specific unit data, including the <a href="combat-spec.html#role-cost-efficiency-band">role cost-efficiency band</a> and <a href="combat-spec.html#aoe-overlap-rules">AoE overlap</a> stress tests.</li>
 </ul>
 </section>
 <section aria-labelledby="current-scope">
@@ -215,7 +242,7 @@
 <p>The immediate product focus is skirmish against AI, with multiplayer skirmish treated as a product target. Campaign, narrative progression, ranked systems, and a regional-conquest mode are not part of the current v0 scope.</p>
 </section>
 
-<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="ai-spec.html">AI</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li></ul></div></aside>
+<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="ai-spec.html">AI</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="design-review.html">Design review</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></div></aside>
 </main>
 </div>
 <footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>

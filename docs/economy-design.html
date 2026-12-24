@@ -18,6 +18,7 @@
     "url": "index.html"
   },
   "citation": [
+    "potential-factions.html",
     "resource-ownership-spec.html"
   ]
 }
@@ -32,6 +33,7 @@
     "label": "Locked v0 constants"
   },
   "references": [
+    "potential-factions",
     "resource-ownership-spec"
   ],
   "referencedBy": [
@@ -42,7 +44,9 @@
     "potential-factions",
     "production-operations-spec",
     "tech-tree-operational-spec",
-    "technical-requirements"
+    "technical-requirements",
+    "movement-sandbox",
+    "gathering-sandbox"
   ],
   "constants": {
     "economy_constants_version": "1"
@@ -153,7 +157,7 @@
 <li><a href="index.html">Overview</a></li>
 <li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html">Potential factions</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html" aria-current="page">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
-<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
 </ul>
@@ -369,11 +373,12 @@
 <li>Neutral nest grounds.</li>
 <li>Biome-specific feeding patches.</li>
 </ul>
+<p>A site is a field of several renewable patches, not a single object that is harvested (for example an aphid farm with several colonies). Carcass fields and neutral insects that respawn and are killed for their biomass are field types too.</p>
 <h3 id="site-behavior">Site Behavior <a class="anchor" href="#site-behavior" aria-label="Link to this section">#</a></h3>
 <ul>
 <li>Produce biomass in pulses.</li>
 <li>Require occupancy or worker assignment.</li>
-<li>Stop producing while contested.</li>
+<li>Contest is not capture: a site held by two or more players keeps producing, and their units compete for the same stock. In practice that means fighting over the field; military that clears or guards it lets workers harvest in peace and protects them against raids.</li>
 <li>Biomass from sites must be physically transported through the supply line.</li>
 <li>No biomass from sites is credited until delivered to the hive.</li>
 </ul>
@@ -400,6 +405,7 @@
 <ul>
 <li>Every non-worker military unit consumes food upkeep per second.</li>
 <li>Upkeep is paid in biomass equivalent.</li>
+<li>Behemoths carry a high <code>unit_supply_weight</code>, so fielding one raises the upkeep bracket for the whole army (see <a href="potential-factions.html#v1-behemoth-recruitment">Behemoth Recruitment</a>). Hovering the supply readout breaks supply use down into military, workers, and Behemoths.</li>
 </ul>
 <h3 id="goal">Goal <a class="anchor" href="#goal" aria-label="Link to this section">#</a></h3>
 <ul>
@@ -760,7 +766,7 @@
 </ul>
 </section>
 
-<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="resource-ownership-spec.html">Resource ownership</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li></ul></div></aside>
+<aside class="doc-links" aria-label="Related documents"><div><h2>This document references</h2><ul><li><a href="potential-factions.html">Potential factions</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li></ul></div><div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="design-doc.html">Design document</a></li><li><a href="potential-factions.html">Potential factions</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="design-review.html">Design review</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></div></aside>
 </main>
 </div>
 <footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>

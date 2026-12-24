@@ -1,0 +1,31 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Native debug with sanitizers",
+      "binaryDir": "${sourceDir}/../build/dev",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "ONWARD_SANITIZE": "ON" }
+    },
+    {
+      "name": "release",
+      "displayName": "Native release",
+      "binaryDir": "${sourceDir}/../build/release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "docs-wasm",
+      "displayName": "WASM for docs/assets/js/sim-core.js (run through emcmake)",
+      "binaryDir": "${sourceDir}/../build/docs-wasm",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "ONWARD_BUILD_TESTS": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "docs-wasm", "configurePreset": "docs-wasm" }
+  ],
+  "testPresets": [
+    { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } }
+  ]
+}
