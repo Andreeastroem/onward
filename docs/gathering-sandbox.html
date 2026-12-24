@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gathering Sandbox - Onward</title>
+<meta name="description" content="Third slice of the C++ simulation core: workers gather biomass from the patches of a regenerative field and carry it to the hive, playable in the browser.">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Gathering Sandbox",
+  "description": "Third slice of the C++ simulation core: workers gather biomass from the patches of a regenerative field and carry it to the hive, playable in the browser.",
+  "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Onward design documentation",
+    "url": "index.html"
+  },
+  "citation": [
+    "economy-design.html",
+    "resource-ownership-spec.html",
+    "fight-sandbox.html",
+    "movement-sandbox.html"
+  ]
+}
+</script>
+<script type="application/json" id="doc-data">
+{
+  "slug": "gathering-sandbox",
+  "title": "Gathering Sandbox",
+  "group": "Technical",
+  "status": {
+    "key": "draft",
+    "label": "Exploration draft"
+  },
+  "references": [
+    "economy-design",
+    "resource-ownership-spec",
+    "fight-sandbox",
+    "movement-sandbox"
+  ],
+  "referencedBy": [
+    "index",
+    "tech-stack-decision",
+    "fight-sandbox",
+    "movement-sandbox"
+  ],
+  "constants": {
+    "gathering_deposit_range": "0.5",
+    "gathering_site_radius": "3",
+    "gathering_patch_count": "4",
+    "gathering_patch_radius": "0.75",
+    "gathering_worker_speed": "6",
+    "gathering_worker_acquire": "6",
+    "gathering_pulse_interval_s": "2",
+    "gathering_pulse_amount": "10",
+    "gathering_stock_cap": "60",
+    "gathering_hive_radius": "2",
+    "gathering_worker_carry": "5",
+    "golden_gather_hash": "4c5102e78de89d33"
+  },
+  "sections": [
+    {
+      "id": "purpose",
+      "title": "Purpose",
+      "level": 2
+    },
+    {
+      "id": "sandbox",
+      "title": "Sandbox",
+      "level": 2
+    },
+    {
+      "id": "controls",
+      "title": "Controls",
+      "level": 3
+    },
+    {
+      "id": "things-to-try",
+      "title": "Things To Try",
+      "level": 3
+    },
+    {
+      "id": "implemented-rules",
+      "title": "Implemented Rules",
+      "level": 2
+    },
+    {
+      "id": "gathering-interpretations",
+      "title": "Gathering Interpretations",
+      "level": 2
+    },
+    {
+      "id": "placeholder-values",
+      "title": "Placeholder Values",
+      "level": 2
+    },
+    {
+      "id": "determinism-check",
+      "title": "Determinism Check",
+      "level": 2
+    },
+    {
+      "id": "not-yet-implemented",
+      "title": "Not Yet Implemented",
+      "level": 2
+    }
+  ]
+}
+</script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/widget-utils.js" defer></script>
+<script src="assets/js/sim-core.js" defer></script>
+<script src="assets/js/sim-sandbox.js" defer></script>
+<script src="assets/js/gathering-sandbox.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="index.html">On<span>ward</span> docs</a>
+<nav class="site-nav" aria-label="Documentation">
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html">Potential factions</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html" aria-current="page">Gathering sandbox</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
+</ul>
+</nav>
+<div class="header-tools"><button type="button" id="theme-toggle" aria-label="Toggle light or dark theme">Theme</button></div>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2>
+<ul>
+<li><a href="#purpose">Purpose</a></li>
+<li><a href="#sandbox">Sandbox</a>
+<ul>
+<li><a href="#controls">Controls</a></li>
+<li><a href="#things-to-try">Things To Try</a></li>
+</ul></li>
+<li><a href="#implemented-rules">Implemented Rules</a></li>
+<li><a href="#gathering-interpretations">Gathering Interpretations</a></li>
+<li><a href="#placeholder-values">Placeholder Values</a></li>
+<li><a href="#determinism-check">Determinism Check</a></li>
+<li><a href="#not-yet-implemented">Not Yet Implemented</a></li>
+</ul>
+<div class="toc-tools"><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div></nav>
+<main id="content" class="doc">
+<h1>Gathering Sandbox</h1>
+<div class="doc-meta"><dl><dt>Status</dt><dd><span class="badge" data-status="draft">Exploration draft</span></dd><dt>Area</dt><dd>Technical</dd></dl></div>
+
+<section aria-labelledby="purpose">
+<h2 id="purpose">Purpose <a class="anchor" href="#purpose" aria-label="Link to this section">#</a></h2>
+<p>This page tests the core of the supply line from <a href="economy-design.html#core-hook">Economy design: Core Hook</a>: biomass is only real when it reaches the hive, so it has to be picked up at a site and physically carried home. It runs the same C++ core as the <a href="fight-sandbox.html">Fight sandbox</a> and the <a href="movement-sandbox.html">Movement sandbox</a>; workers path with the movement rules from that page.</p>
+<p>This slice covers one source type, the <a href="economy-design.html#regenerative-economy-sites">regenerative site</a>, and the only final drop-off, the colony core hive from <a href="economy-design.html#drop-off-structures">Drop-off Structures</a>. Corpses, banks and raids come later (see <a href="#not-yet-implemented">Not Yet Implemented</a>).</p>
+</section>
+<section aria-labelledby="sandbox">
+<h2 id="sandbox">Sandbox <a class="anchor" href="#sandbox" aria-label="Link to this section">#</a></h2>
+<p><span class="team-swatch" data-team="a"></span>Blue workers loop between the <span class="team-swatch" data-team="biomass"></span>regenerative site and the Blue hive. The site is a field (the large faint circle) holding several patches (the small circles); each patch's fill and number show its stock. The field's ring is green while it produces, amber while more than one team holds it (still producing) and dashed while nobody holds it; the outer arc fills toward the next pulse. A worker carrying biomass shows a biomass-coloured dot. A ring and a "+amount" mark each deposit at the hive, whose dashed outer ring is the deposit range. <span class="team-swatch" data-team="terrain"></span>Shaded cells are impassable. The sandbox needs JavaScript; without it the rules are still in the tables below.</p>
+<div class="widget" id="sandbox-widget" hidden>
+<div class="sandbox-setup">
+<fieldset>
+<legend>Map and workers</legend>
+<div class="widget-controls">
+<label>Map <select id="gather-preset"><option value="river" selected>River with two fords</option><option value="corner">Route around a corner</option><option value="open">Open ground</option></select></label>
+<label>Workers <input id="gather-count" type="number" min="0" max="120" step="1" value="8"></label>
+<label>Carry capacity <input id="gather-carry" type="number" min="0" step="1" value="5"></label>
+<label>Speed (units/s) <input id="gather-speed" type="number" min="0.5" max="20" step="0.5" value="6"></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Site</legend>
+<div class="widget-controls">
+<label>Pulse interval (s) <input id="gather-interval" type="number" min="0.05" step="0.05" value="2"></label>
+<label>Biomass per pulse <input id="gather-amount" type="number" min="0" step="1" value="10"></label>
+<label>Stock cap <input id="gather-cap" type="number" min="0" step="1" value="60"></label>
+<label>Starting stock <input id="gather-stock" type="number" min="0" step="1" value="0"></label>
+<label>Patches <input id="gather-patches" type="number" min="1" max="8" step="1" value="4"></label>
+<label><input id="gather-red" type="checkbox"> Red workers gather from the same field</label>
+</div>
+</fieldset>
+</div>
+<div class="widget-buttons">
+<button type="button" class="btn" id="sandbox-play" aria-pressed="false">Play</button>
+<button type="button" class="btn" id="sandbox-step">Step one tick</button>
+<button type="button" class="btn" id="sandbox-reset">Reset</button>
+<button type="button" class="btn" id="sandbox-select-all">Select all Blue</button>
+<label>Speed <select id="sandbox-speed"><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option><option value="4">4&times;</option><option value="8">8&times;</option></select></label>
+<label>Collision <select id="sandbox-collision"><option value="0">A: soft circles</option><option value="1" selected>B: anchored attackers</option></select></label>
+</div>
+<canvas id="sandbox-canvas" class="sim-canvas" tabindex="0" aria-label="Gathering sandbox arena, 48 by 32 world units, with a hive on the left and a resource site on the right. Use the mouse and keyboard controls listed below."></canvas>
+<p id="sandbox-status" aria-live="polite"></p>
+<dl id="sandbox-output" class="widget-output"></dl>
+<p>Core build: <code id="sandbox-version"></code>. Changing any setup field or the collision option resets the run.</p>
+</div>
+<h3 id="controls">Controls <a class="anchor" href="#controls" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Input</th><th scope="col">Action</th><th scope="col">Core order</th></tr></thead>
+<tbody>
+<tr><td>Left-click or left-drag</td><td>Select Blue units (Shift adds to the selection)</td><td>None (client only)</td></tr>
+<tr><td>Right-click the site</td><td>Gather: loop between the site and the nearest Blue hive</td><td><code>ONWARD_ORDER_GATHER</code></td></tr>
+<tr><td>Right-click ground</td><td>Move (a loaded worker keeps its load)</td><td><code>ONWARD_ORDER_MOVE</code></td></tr>
+<tr><td>S</td><td>Stop</td><td><code>ONWARD_ORDER_STOP</code></td></tr>
+<tr><td>Space, . (full stop)</td><td>Play or pause, step one tick while paused</td><td>None</td></tr>
+</tbody>
+</table></div>
+<p>Every worker starts with a Gather order on the site, so pressing Play shows the loop at once.</p>
+<h3 id="things-to-try">Things To Try <a class="anchor" href="#things-to-try" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>The loop:</strong> press Play on River with two fords. Workers spread over both fords and over the field's patches, carry a load home and head straight back. Watch In transit against Credited: carried biomass is not spendable until it is deposited.</li>
+<li><strong>Worker-limited or site-limited:</strong> with 8 workers on the river map the round trip is about 11 s and the field stays well stocked, so the workers are the bottleneck at about 195 biomass per minute. Raise Workers to 30 and the field runs low instead; income climbs toward the site's limit of 5 biomass per second (300 per minute).</li>
+<li><strong>Patches:</strong> with 30 workers, set Biomass per pulse to 100 and Starting stock to 200 so the field is not the limit, then compare Patches 1 and 4. With one patch the workers crowd it (about 1315 biomass in 120 s, round trip about 12.8 s); with four they spread out (about 1405, 12.2 s). At the default production the field itself is the limit and the patch count barely matters.</li>
+<li><strong>Two teams, one field:</strong> tick "Red workers gather from the same field" on Open ground or the river. The field is never captured and keeps producing, but the workers that meet in it fight (G7). Who wins depends on how the workers arrive: in the Open ground visual check Red is wiped out and Blue delivers about 175 biomass in 100 s (Red 20). While the field is empty, Red's waiting workers spread over all four patches rather than crowding one. Guarding a field with military is how a team would protect its harvest.</li>
+<li><strong>Route length:</strong> compare the three maps. The corner route is longest (about 17 s per round trip against 11 s over the river), so income per worker falls, which is the long-route trade-off from <a href="economy-design.html#transfer-chain-rules">Transfer Chain Rules</a>.</li>
+<li><strong>Pull workers off:</strong> select a few loaded workers and right-click the ground. They keep their load and are not credited until you send them back with a right-click on the site.</li>
+</ol>
+</section>
+<section aria-labelledby="implemented-rules">
+<h2 id="implemented-rules">Implemented Rules <a class="anchor" href="#implemented-rules" aria-label="Link to this section">#</a></h2>
+<p>Rules the core implements, where each comes from, and the test that checks it. Tests live in <code>core/tests/test_gather.cpp</code>; the code is in <code>core/src/economy.cpp</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Rule</th><th scope="col">Source</th><th scope="col">Test</th></tr></thead>
+<tbody>
+<tr><td>Biomass is credited only when delivered to the hive; carried biomass is in transit</td><td><a href="economy-design.html#delivery-rules">Delivery Rules</a>, <a href="resource-ownership-spec.html#ownership-model">Ownership Model</a></td><td>Gather loop: credited stays 0 until the deposit</td></tr>
+<tr><td>The colony core hive is the only final deposit point, and only its owner can deposit</td><td><a href="economy-design.html#drop-off-structures">Drop-off Structures</a></td><td>Only the team's own hive accepts a deposit</td></tr>
+<tr><td>Sites produce in pulses and need occupancy or worker assignment; a site shared by several teams keeps producing</td><td><a href="economy-design.html#site-behavior">Site Behavior</a></td><td>Site held and shared; assignment holds a site while workers are away; an enemy in the field shares it; full site</td></tr>
+<tr><td>Every unit can fight; gathering workers fight back and fight enemies in their field</td><td>Sandbox review, <time datetime="2026-12-11">2026-12-11</time> (<a href="#interp-workers-fight">G7</a>)</td><td>A gathering worker fights back, then resumes; two teams' workers in one field fight</td></tr>
+<tr><td>A site is a field of several renewable patches; regrowth goes to the emptiest patch and workers spread over patches with stock</td><td><a href="economy-design.html#site-types">Site Types</a></td><td>Patches split cap and stock evenly; workers spread over the patches</td></tr>
+<tr><td>Site biomass must be physically transported</td><td><a href="economy-design.html#site-behavior">Site Behavior</a></td><td>River route: workers cross a ford and stay out of the water</td></tr>
+<tr><td>Pickup takes the pickup lock from <a href="economy-design.html#suggested-baseline-formulas">Suggested Baseline Formulas</a> (7 ticks at 20 Hz)</td><td><a href="resource-ownership-spec.html#anti-exploit-handling-times-v0-baseline">Anti-Exploit Handling Times</a></td><td>Gather loop: pickup takes exactly 7 ticks</td></tr>
+<tr><td>Deposit succeeds only if the carrier is alive and within deposit range at the resolution tick</td><td><a href="resource-ownership-spec.html#near-simultaneous-death-and-deposit">Near-Simultaneous Death And Deposit</a></td><td>Deposits run after deaths in the tick; checked by the golden gather hash</td></tr>
+<tr><td>Every unit can gather; carry capacity differs by unit</td><td><a href="economy-design.html#gatherer-roles">Gatherer Roles</a></td><td>Carry capacity is a per-unit stat; tests use 5</td></tr>
+<tr><td>Loaded carriers are visibly loaded</td><td><a href="economy-design.html#visibility-and-ux-requirements">Visibility And UX Requirements</a></td><td>Sandbox draws a biomass dot on loaded units</td></tr>
+<tr><td>Average carrier travel time is tracked</td><td><a href="economy-design.html#metrics-to-track-during-prototyping">Metrics To Track During Prototyping</a></td><td>Mean round trip in the telemetry</td></tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="gathering-interpretations">
+<h2 id="gathering-interpretations">Gathering Interpretations <a class="anchor" href="#gathering-interpretations" aria-label="Link to this section">#</a></h2>
+<p>The specs say what a site and a deposit must do, but not the details below. Each is tagged <code>INTERPRETATION (G<em>n</em>)</code> in <code>core/src/economy.cpp</code> or <code>core/src/world.cpp</code>. G1 to G6 were reviewed in the sandbox on <time datetime="2026-12-10">2026-12-10</time>; G7 (workers fight back) and waiting at the nearest patch when stock is low were confirmed on <time datetime="2026-12-11">2026-12-11</time>. G1 and G2 also changed the spec: <a href="economy-design.html#site-behavior">Site Behavior</a> no longer stops production while contested, and <a href="economy-design.html#site-types">Site Types</a> describes a site as a field of patches.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">ID</th><th scope="col">Topic</th><th scope="col">Current choice</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr id="interp-occupancy"><td>G1</td><td>Occupancy and contest</td><td>A team holds a site when it has a living unit standing in the field (centre within its radius) or a living unit with a Gather order on it, even while that unit is away hauling. The site produces while at least one team holds it and it is not full. Contest is not "king of the hill": when two or more teams hold the field, it keeps producing and they compete for the same stock, so the contest is a fight over the field, and military that clears or guards it lets the workers harvest in peace. A full stock pauses the pulse timer without resetting it.</td><td>Locked</td></tr>
+<tr id="interp-pickup"><td>G2</td><td>Patches, pickup and reservation</td><td>A site is a field of renewable patches (aphid colonies, feeding patches), not one harvestable object. Cap and starting stock are split evenly over the patches, and each pulse goes one biomass at a time to the emptiest patch that is not full. Workers heading to the field each take a patch, nearest to the field first (then lower id), so a worker far away cannot reserve stock ahead of one standing next to it. Each keeps its patch while it has a full load nobody has claimed, otherwise takes the nearest patch that does. When no patch has a full load free, the worker waits at the patch that will have one soonest (the least shortfall after the claims already made, keeping its current patch on ties), so waiting workers spread over the field instead of crowding one patch. A worker touching its patch with an empty load starts the pickup lock only when a full load (its capacity, or the whole patch cap if smaller) is free, and reserves it; there are no partial loads. Workers starting on the same tick go in order of distance to the patch centre, then lower id. Breaking contact during the lock cancels it. Revised 2026-12-16 after Red crowded one patch on the river map and hauled 1 to 2 biomass loads.</td><td>Locked</td></tr>
+<tr id="interp-deposit"><td>G3</td><td>Where and when to deposit</td><td>Loaded workers go to the nearest hive of their team (lowest id on ties) and deposit when their edge is within <code data-constant="gathering_deposit_range" data-value="0.5">gathering_deposit_range = 0.5</code> of the hive's edge. A hive's footprint blocks movement, so workers stop against it.</td><td>Locked</td></tr>
+<tr id="interp-gather-loop"><td>G4</td><td>Gather order</td><td>A Gather order loops site, hive, site until another order replaces it; workers on it fight back (G7) and then carry on. A worker that is already loaded goes to the hive first. Other orders keep the load.</td><td>Locked</td></tr>
+<tr id="interp-picking-anchored"><td>G5</td><td>Collision at a patch</td><td>With collision B, a worker in the pickup lock at its patch is anchored like an attacking unit, so arriving workers cannot shove it off the patch and cancel its lock.</td><td>Locked</td></tr>
+<tr id="interp-workers-fight"><td>G7</td><td>Workers fight back</td><td>A worker on a Gather order keeps its combat target while it lives and stays within acquire range. Otherwise it takes the enemy that hit it last, if that one is within acquire range; otherwise, while walking to or picking up at its field with its body overlapping the field, the nearest enemy in the same field within acquire range (lowest id on ties). So two teams' workers in one field fight instead of harvesting side by side. A fighting worker cancels its pickup lock and starts no new one; it keeps any load. With no target left it resumes the loop. Loaded workers on the way home only fight back when hit.</td><td>Locked</td></tr>
+<tr id="interp-carrier-death"><td>G6</td><td>Carrier death</td><td>A dying carrier drops its biomass at the death position for either side to reclaim, as the spec says. The sandbox does not build dropped-biomass objects yet, so carried biomass is lost there for now.</td><td>Locked (not in sandbox)</td></tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="placeholder-values">
+<h2 id="placeholder-values">Placeholder Values <a class="anchor" href="#placeholder-values" aria-label="Link to this section">#</a></h2>
+<p>The specs give no numbers for sites, hives or carry capacity yet. These defaults exist only so the sandbox runs and must not be read as balance values.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Value</th><th scope="col">Default</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><td>Field radius</td><td><code data-constant="gathering_site_radius" data-value="3">gathering_site_radius = 3</code></td><td>World units; standing inside holds the site</td></tr>
+<tr><td>Patches per field</td><td><code data-constant="gathering_patch_count" data-value="4">gathering_patch_count = 4</code></td><td>The sandbox puts them on a ring 2.1 units from the centre</td></tr>
+<tr><td>Patch radius</td><td><code data-constant="gathering_patch_radius" data-value="0.75">gathering_patch_radius = 0.75</code></td><td>A worker picks up while its body touches the patch</td></tr>
+<tr><td>Pulse interval</td><td><code data-constant="gathering_pulse_interval_s" data-value="2">gathering_pulse_interval_s = 2</code></td><td>Seconds of producing time per pulse</td></tr>
+<tr><td>Biomass per pulse</td><td><code data-constant="gathering_pulse_amount" data-value="10">gathering_pulse_amount = 10</code></td><td>So a producing site yields 5 biomass per second</td></tr>
+<tr><td>Site stock cap</td><td><code data-constant="gathering_stock_cap" data-value="60">gathering_stock_cap = 60</code></td><td>Whole field, split over the patches; production pauses at the cap</td></tr>
+<tr><td>Worker acquire range</td><td><code data-constant="gathering_worker_acquire" data-value="6">gathering_worker_acquire = 6</code></td><td>Units, edge to edge; how far a worker looks for an enemy to fight (G7)</td></tr>
+<tr><td>Worker speed</td><td><code data-constant="gathering_worker_speed" data-value="6">gathering_worker_speed = 6</code></td><td>Units per second; 5.5 to 6.5 felt right in the sandboxes</td></tr>
+<tr><td>Hive radius</td><td><code data-constant="gathering_hive_radius" data-value="2">gathering_hive_radius = 2</code></td><td>Footprint blocks cells whose centre is more than half a cell inside it</td></tr>
+<tr><td>Worker carry capacity</td><td><code data-constant="gathering_worker_carry" data-value="5">gathering_worker_carry = 5</code></td><td>Per trip</td></tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="determinism-check">
+<h2 id="determinism-check">Determinism Check <a class="anchor" href="#determinism-check" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Scenario</th><th scope="col">Ticks</th><th scope="col">State hash</th><th scope="col">Checked by</th></tr></thead>
+<tbody>
+<tr><td>River with two fords, a field of 4 patches, 8 workers, collision B (<code>load_gather_scenario</code>)</td><td>1200</td><td><code data-constant="golden_gather_hash" data-value="4c5102e78de89d33">golden_gather_hash = 4c5102e78de89d33</code></td><td>Native: <code>test_determinism.cpp</code>. WASM: <code>node core/scripts/check-wasm-determinism.mjs</code></td></tr>
+</tbody>
+</table></div>
+<p>Visual checks: <code>node core/scripts/visual-check.mjs</code> opens this page in headless Chrome, runs the presets (including a field shared with Red and one patch against four), checks the reported telemetry and saves screenshots to <code>build/visual/</code>.</p>
+</section>
+<section aria-labelledby="not-yet-implemented">
+<h2 id="not-yet-implemented">Not Yet Implemented <a class="anchor" href="#not-yet-implemented" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Dropping carried biomass on death and reclaiming it (G6).</li>
+<li>Other field types: carcass fields, and neutral insects that respawn and are killed for their biomass.</li>
+<li>AI guarding or raiding a field.</li>
+<li>Corpses, mass classes, team carry and corpse decay from <a href="economy-design.html#biomass-objects">Biomass Objects</a>.</li>
+<li>Fortified banks, bank processing, steal and deny channels, and the handoff lock from <a href="resource-ownership-spec.html#resource-state-machine">Resource State Machine</a>.</li>
+<li>Same-frame pickup conflicts between players over dropped biomass, with the full tie-break tuple from <a href="resource-ownership-spec.html#same-frame-pickup-conflicts">Same-Frame Pickup Conflicts</a>.</li>
+<li>Upkeep, spending, and the audit events for pickups and deposits.</li>
+<li>Skirmish AI gathering and raiding.</li>
+</ul>
+</section>
+
+<aside class="doc-links" aria-label="Related documents">
+<div><h2>This document references</h2><ul><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li></ul></div>
+<div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="tech-stack-decision.html">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li></ul></div>
+</aside>
+</main>
+</div>
+<footer class="site-footer">Onward design documentation. Static HTML is the source of truth; see <code>.github/skills/html-docs/SKILL.md</code>.</footer>
+</body>
+</html>

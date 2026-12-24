@@ -16,6 +16,10 @@
   --warn: #9a6200;
   --info: #2457c5;
   --draft: #7a3fb0;
+  --team-a: #2f6fdb;
+  --team-b: #d0452f;
+  --terrain-blocked: #a9bed3;
+  --biomass: #5f8a12;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sidebar-w: 16rem;
@@ -36,6 +40,10 @@
   --warn: #e0a84a;
   --info: #7aa2f7;
   --draft: #b98be6;
+  --team-a: #6d9eff;
+  --team-b: #ff7a5c;
+  --terrain-blocked: #2e4760;
+  --biomass: #b6d85c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -53,6 +61,10 @@
     --warn: #e0a84a;
     --info: #7aa2f7;
     --draft: #b98be6;
+    --team-a: #6d9eff;
+    --team-b: #ff7a5c;
+    --terrain-blocked: #2e4760;
+    --biomass: #b6d85c;
   }
 }
 
@@ -201,6 +213,19 @@ a:hover { text-decoration-thickness: 2px; }
 .widget-output { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.2rem; margin: 0.8rem 0; }
 .widget-output dt { color: var(--muted); }
 .widget-output dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.widget fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0 0 0.8rem; }
+.widget legend { font-weight: 600; padding: 0 0.3rem; }
+.widget-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.6rem 0; }
+
+/* Simulation canvas (sandbox pages). Team, terrain and biomass colours are the tokens above. */
+.sim-canvas { display: block; width: 100%; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); touch-action: none; }
+.sim-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.team-swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: -0.05em; margin-right: 0.3em; }
+.team-swatch[data-team="a"] { background: var(--team-a); }
+.team-swatch[data-team="b"] { background: var(--team-b); }
+.team-swatch[data-team="terrain"] { background: var(--terrain-blocked); border-radius: 2px; }
+.team-swatch[data-team="biomass"] { background: var(--biomass); }
+.widget-buttons label { display: inline-flex; align-items: center; gap: 0.35rem; }
 .widget-bar { margin: 0.5rem 0; }
 .btn { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.7rem; cursor: pointer; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; }
 .btn:hover { background: var(--surface-2); }

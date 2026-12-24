@@ -12,7 +12,11 @@
   "@type": "TechArticle",
   "headline": "Tech Stack Decision",
   "description": "Development tool and architecture decision: engine-free C++ simulation core, headless server, and Godot client and map editor.",
-  "isPartOf": { "@type": "CreativeWork", "name": "Onward design documentation", "url": "index.html" },
+  "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Onward design documentation",
+    "url": "index.html"
+  },
   "dateCreated": "2026-11-16",
   "citation": [
     "technical-requirements.html",
@@ -20,7 +24,10 @@
     "combat-spec.html",
     "resource-ownership-spec.html",
     "match-termination-spec.html",
-    "ai-spec.html"
+    "ai-spec.html",
+    "fight-sandbox.html",
+    "movement-sandbox.html",
+    "gathering-sandbox.html"
   ]
 }
 </script>
@@ -29,9 +36,27 @@
   "slug": "tech-stack-decision",
   "title": "Tech Stack Decision",
   "group": "Technical",
-  "status": { "key": "locked", "label": "Decided 2026-11-16" },
-  "references": ["technical-requirements", "level-design", "combat-spec", "resource-ownership-spec", "match-termination-spec", "ai-spec"],
-  "referencedBy": ["index", "technical-requirements"],
+  "status": {
+    "key": "locked",
+    "label": "Decided 2026-11-16"
+  },
+  "references": [
+    "technical-requirements",
+    "level-design",
+    "combat-spec",
+    "resource-ownership-spec",
+    "match-termination-spec",
+    "ai-spec",
+    "fight-sandbox",
+    "movement-sandbox",
+    "gathering-sandbox"
+  ],
+  "referencedBy": [
+    "fight-sandbox",
+    "index",
+    "technical-requirements",
+    "movement-sandbox"
+  ],
   "constants": {
     "sim_core_language": "C++",
     "client_engine": "Godot 4",
@@ -43,22 +68,86 @@
     "docs_sim_build": "Emscripten SINGLE_FILE"
   },
   "sections": [
-    { "id": "purpose", "title": "Purpose", "level": 2 },
-    { "id": "decision", "title": "Decision", "level": 2 },
-    { "id": "context", "title": "Context And Constraints", "level": 2 },
-    { "id": "criteria", "title": "Evaluation Criteria", "level": 2 },
-    { "id": "player-facing-criteria", "title": "Player-Facing Criteria", "level": 3 },
-    { "id": "development-criteria", "title": "Development Criteria", "level": 3 },
-    { "id": "long-term-criteria", "title": "Long-Term Criteria", "level": 3 },
-    { "id": "options", "title": "Options Considered", "level": 2 },
-    { "id": "architecture", "title": "Architecture", "level": 2 },
-    { "id": "component-responsibilities", "title": "Component Responsibilities", "level": 3 },
-    { "id": "editor-command-api", "title": "Editor Command API", "level": 3 },
-    { "id": "core-language", "title": "Core Language: C++ Over C#", "level": 2 },
-    { "id": "docs-integration", "title": "Docs Integration", "level": 2 },
-    { "id": "consequences", "title": "Consequences And Risks", "level": 2 },
-    { "id": "open-decisions", "title": "Open Decisions", "level": 2 },
-    { "id": "first-slice", "title": "First Slice", "level": 2 }
+    {
+      "id": "purpose",
+      "title": "Purpose",
+      "level": 2
+    },
+    {
+      "id": "decision",
+      "title": "Decision",
+      "level": 2
+    },
+    {
+      "id": "context",
+      "title": "Context And Constraints",
+      "level": 2
+    },
+    {
+      "id": "criteria",
+      "title": "Evaluation Criteria",
+      "level": 2
+    },
+    {
+      "id": "player-facing-criteria",
+      "title": "Player-Facing Criteria",
+      "level": 3
+    },
+    {
+      "id": "development-criteria",
+      "title": "Development Criteria",
+      "level": 3
+    },
+    {
+      "id": "long-term-criteria",
+      "title": "Long-Term Criteria",
+      "level": 3
+    },
+    {
+      "id": "options",
+      "title": "Options Considered",
+      "level": 2
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "level": 2
+    },
+    {
+      "id": "component-responsibilities",
+      "title": "Component Responsibilities",
+      "level": 3
+    },
+    {
+      "id": "editor-command-api",
+      "title": "Editor Command API",
+      "level": 3
+    },
+    {
+      "id": "core-language",
+      "title": "Core Language: C++ Over C#",
+      "level": 2
+    },
+    {
+      "id": "docs-integration",
+      "title": "Docs Integration",
+      "level": 2
+    },
+    {
+      "id": "consequences",
+      "title": "Consequences And Risks",
+      "level": 2
+    },
+    {
+      "id": "open-decisions",
+      "title": "Open Decisions",
+      "level": 2
+    },
+    {
+      "id": "first-slice",
+      "title": "First Slice",
+      "level": 2
+    }
   ]
 }
 </script>
@@ -73,7 +162,7 @@
 <li><a href="index.html">Overview</a></li>
 <li><span class="group-label" tabindex="0">Design</span><ul class="group-links"><li><a href="design-doc.html">Design document</a></li><li><a href="level-design.html">Level design</a></li><li><a href="potential-factions.html">Potential factions</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Systems</span><ul class="group-links"><li><a href="economy-design.html">Economy design</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="production-operations-spec.html">Production operations</a></li><li><a href="tech-tree-operational-spec.html">Tech tree</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></li>
-<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html" aria-current="page">Tech stack decision</a></li></ul></li>
+<li><span class="group-label" tabindex="0">Technical</span><ul class="group-links"><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="tech-stack-decision.html" aria-current="page">Tech stack decision</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Process</span><ul class="group-links"><li><a href="design-review.html">Design review</a></li></ul></li>
 <li><span class="group-label" tabindex="0">Art</span><ul class="group-links"><li><a href="art-direction.html">Art direction</a></li></ul></li>
 </ul>
@@ -336,12 +425,13 @@
 <li>The map file format plus three editor commands, also exposed as MCP tools.</li>
 <li>The core compiled to WebAssembly and a fight-sandbox page in the docs, as described in <a href="#docs-integration">Docs Integration</a>.</li>
 </ol>
+<p>Progress: steps 1 and 4 have started with combat. The core implements the damage model and targeting from <a href="combat-spec.html">Combat</a>, and runs in the docs as the <a href="fight-sandbox.html">Fight sandbox</a>, which also lists the rule interpretations the core makes. Terrain, flow-field pathfinding and swarm movement followed in the <a href="movement-sandbox.html">Movement sandbox</a>, and site-to-hive gathering in the <a href="gathering-sandbox.html">Gathering sandbox</a>.</p>
 <p>Each step can be played or tested on its own, and each checks the implementation against the documented rules. Later steps follow <a href="match-termination-spec.html">Match termination</a> for replays and <a href="ai-spec.html">AI</a> for headless AI-vs-AI runs.</p>
 </section>
 
 <aside class="doc-links" aria-label="Related documents">
-<div><h2>This document references</h2><ul><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="level-design.html">Level design</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li></ul></div>
-<div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="technical-requirements.html">Technical requirements</a></li></ul></div>
+<div><h2>This document references</h2><ul><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="level-design.html">Level design</a></li><li><a href="combat-spec.html">Combat</a></li><li><a href="resource-ownership-spec.html">Resource ownership</a></li><li><a href="match-termination-spec.html">Match termination</a></li><li><a href="ai-spec.html">AI</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li><li><a href="gathering-sandbox.html">Gathering sandbox</a></li></ul></div>
+<div><h2>Referenced by</h2><ul><li><a href="index.html">Overview</a></li><li><a href="technical-requirements.html">Technical requirements</a></li><li><a href="fight-sandbox.html">Fight sandbox</a></li><li><a href="movement-sandbox.html">Movement sandbox</a></li></ul></div>
 </aside>
 </main>
 </div>

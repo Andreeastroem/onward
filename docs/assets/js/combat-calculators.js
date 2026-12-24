@@ -76,7 +76,7 @@
       var dmg = finalDamage(rawDamage, flatArmor);
       var hits = Math.ceil(hitPoints / dmg);
       var volleys = Math.ceil(hits / n);
-      var ttk = volleys * secs;
+      var ttk = (volleys - 1) * secs;  /* First volley on contact (Attack Timing). */
       var status;
       if (ttk < range[0]) status = "Faster than the envelope by " + fmt(range[0] - ttk) + " s";
       else if (ttk > range[1]) status = "Slower than the envelope by " + fmt(ttk - range[1]) + " s";
